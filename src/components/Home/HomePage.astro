@@ -22,12 +22,16 @@ const { locale } = Astro.props;
 
 <script>
   const mobile = matchMedia("(max-width: 1023.98px)");
+  const scheduledRolls = new WeakSet<HTMLOListElement>();
 
   function updateFilmRoll() {
-    if (!mobile.matches) return;
-    mobile.removeEventListener("change", updateFilmRoll);
+    if (!mobile.matches || document.readyState !== "complete") return;
+    const roll = document.querySelector<HTMLOListElement>("[data-film-locale]");
+    if (!roll || scheduledRolls.has(roll)) return;
+    scheduledRolls.add(roll);
     const refresh = () => {
-      import("./mobileRoll").then(({ refreshMobileRoll }) => refreshMobileRoll()).catch(() => {
+      if (!roll.isConnected) return;
+      import("./mobileRoll").then(({ refreshMobileRoll }) => refreshMobileRoll(roll)).catch(() => {
         // The initial HTML stays available if the content feed cannot be reached.
       });
     };
@@ -38,11 +42,8 @@ const { locale } = Astro.props;
     }
   }
 
-  function afterLoad() {
-    mobile.addEventListener("change", updateFilmRoll);
-    updateFilmRoll();
-  }
-
-  if (document.readyState === "complete") afterLoad();
-  else window.addEventListener("load", afterLoad, { once: true });
+  document.addEventListener("astro:page-load", updateFilmRoll);
+  mobile.addEventListener("change", updateFilmRoll);
+  if (document.readyState === "complete") updateFilmRoll();
+  else window.addEventListener("load", updateFilmRoll, { once: true });
 </script>

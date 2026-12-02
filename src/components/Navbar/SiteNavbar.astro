@@ -28,7 +28,11 @@ const languageNames = { es: "Español", en: "English", pt: "Português" };
 const menuLabels = { es: "Menú principal", en: "Main menu", pt: "Menu principal" };
 ---
 
-<header class="site-header fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-base-200/85 backdrop-blur-md">
+<header
+  class="site-header fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-base-200/85 backdrop-blur-md"
+  transition:name="site-navigation"
+  transition:animate="none"
+>
   <div class="mx-auto flex h-16 max-w-375 items-center gap-3 px-4 sm:px-5 lg:h-20 lg:gap-5 lg:px-8 xl:gap-8">
     <a href={pathFor(locale, "")} class="brand-link">
       <img src="/marca/lavalleja-filma.png" width="781" height="340" alt="Lavalleja Filma" />
@@ -39,7 +43,7 @@ const menuLabels = { es: "Menú principal", en: "Main menu", pt: "Menu principal
         <a
           href={item.href}
           aria-current={item.current ? "page" : undefined}
-          data-astro-prefetch={item.current ? false : "hover"}
+          data-astro-prefetch={item.current ? false : "viewport"}
           class="nav-link lf-mono text-[0.7rem] uppercase tracking-[0.13em] xl:tracking-[0.2em]"
         >{item.label}</a>
       ))}
@@ -78,7 +82,7 @@ const menuLabels = { es: "Menú principal", en: "Main menu", pt: "Menu principal
           <a
             href={item.href}
             aria-current={item.current ? "page" : undefined}
-            data-astro-prefetch={item.current ? false : "tap"}
+            data-astro-prefetch={item.current ? false : "viewport"}
             class="nav-link lf-mono rounded-md px-3 py-3 text-xs uppercase tracking-[0.14em]"
           >{item.label}</a>
         ))}
@@ -88,22 +92,54 @@ const menuLabels = { es: "Menú principal", en: "Main menu", pt: "Menu principal
 </header>
 
 <script>
-  const language = document.querySelector<HTMLSelectElement>("[data-site-language]");
-  language?.addEventListener("change", () => {
-    location.assign(language.value + location.search + location.hash);
+  import { prefetch } from "astro:prefetch";
+  import { navigate } from "astro:transitions/client";
+
+  document.addEventListener("change", ({ target }) => {
+    if (!(target instanceof HTMLSelectElement) || !target.matches("[data-site-language]")) return;
+    void navigate(target.value + location.search + location.hash, { sourceElement: target });
   });
   window.addEventListener("pageshow", () => {
-    if (language) {
-      const original = language.querySelector<HTMLOptionElement>("option[selected]");
-      if (original) original.selected = true;
-    }
+    const original = document.querySelector<HTMLOptionElement>("[data-site-language] option[selected]");
+    if (original) original.selected = true;
   });
 
-  const menu = document.querySelector<HTMLDetailsElement>(".mobile-nav");
-  menu?.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !menu.open) return;
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !(event.target instanceof Element)) return;
+    const menu = event.target.closest<HTMLDetailsElement>(".mobile-nav[open]");
+    if (!menu) return;
     menu.open = false;
     menu.querySelector("summary")?.focus();
+  });
+
+  document.addEventListener("toggle", ({ target }) => {
+    if (!(target instanceof HTMLDetailsElement) || !target.open || !target.matches(".mobile-nav")) return;
+    for (const link of target.querySelectorAll<HTMLAnchorElement>('a[data-astro-prefetch="viewport"]')) {
+      prefetch(link.href);
+    }
+  }, true);
+
+  let pendingTimer: number;
+  function endNavigationFeedback() {
+    window.clearTimeout(pendingTimer);
+    document.documentElement.removeAttribute("data-navigation-pending");
+  }
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    endNavigationFeedback();
+    pendingTimer = window.setTimeout(() => {
+      document.documentElement.setAttribute("data-navigation-pending", "");
+    }, 130);
+    event.signal.addEventListener("abort", endNavigationFeedback, { once: true });
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    endNavigationFeedback();
+    if (document.activeElement !== document.body) return;
+    const main = Array.from(document.querySelectorAll("main")).find((element) => element.getClientRects().length > 0);
+    const target = main?.querySelector("h1") ?? main;
+    target?.setAttribute("tabindex", "-1");
+    target?.focus({ preventScroll: true });
   });
 </script>
 
@@ -119,6 +155,22 @@ const menuLabels = { es: "Menú principal", en: "Main menu", pt: "Menu principal
   .nav-link { color: var(--color-base-content); opacity: .8; }
   .nav-link:hover { opacity: 1; }
   .nav-link[aria-current] { color: var(--color-primary); opacity: 1; }
+
+  :global([data-navigation-pending]) .site-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+    animation: navigation-pulse .7s ease-in-out infinite alternate;
+  }
+
+  @keyframes navigation-pulse { from { opacity: .3; } to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-navigation-pending]) .site-header::after { animation: none; }
+  }
 
   .menu-toggle {
     display: grid;

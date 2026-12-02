@@ -1,26 +1,18 @@
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import type { Dictionary } from "../../i18n/es";
 import type { Locale } from "../../lib/i18n";
 import { sendContactMessage } from "../../lib/api";
+import { useArithmeticChallenge } from "../../lib/useArithmeticChallenge";
 
 interface Props {
   locale: Locale;
   dictionary: Dictionary;
 }
 
-function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
 type Status = "idle" | "sending" | "success" | "error";
 
 export default function ContactForm({ locale, dictionary }: Props) {
-  const captcha = useMemo(() => {
-    const a = randomInt(2, 9);
-    const b = randomInt(2, 9);
-    return { a, b, expected: a + b };
-  }, []);
+  const captcha = useArithmeticChallenge();
 
   const t = dictionary.contact.fields;
   const [name, setName] = useState("");
@@ -33,9 +25,10 @@ export default function ContactForm({ locale, dictionary }: Props) {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!captcha) return;
     setErrorMsg("");
     const numericAnswer = Number(answer);
-    if (!Number.isFinite(numericAnswer) || numericAnswer !== captcha.expected) {
+    if (!Number.isFinite(numericAnswer) || numericAnswer !== captcha.a + captcha.b) {
       setStatus("error");
       setErrorMsg(t.captcha);
       return;
@@ -71,26 +64,18 @@ export default function ContactForm({ locale, dictionary }: Props) {
 
   if (status === "success") {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="lf-card rounded-2xl p-8"
-      >
+      <div role="status" className="lf-card lf-form-result rounded-2xl p-8">
         <h3 className="lf-display text-2xl text-base-content">
           {dictionary.contact.title}
         </h3>
         <p className="mt-4 text-sm text-base-content/80">{dictionary.contact.success}</p>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.form
+    <form
       onSubmit={handleSubmit}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
       className="lf-card space-y-5 rounded-2xl p-8"
     >
       <div className="grid gap-4 md:grid-cols-2">
@@ -145,11 +130,12 @@ export default function ContactForm({ locale, dictionary }: Props) {
       </label>
       <label className="block">
         <span className="lf-mono block text-[0.65rem] uppercase tracking-[0.22em] text-base-content/55">
-          {t.captcha}: {captcha.a} + {captcha.b} = ?
+          {t.captcha}{captcha && `: ${captcha.a} + ${captcha.b} = ?`}
         </span>
         <input
           type="number"
           required
+          disabled={!captcha}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           className="lf-input mt-2"
@@ -165,12 +151,12 @@ export default function ContactForm({ locale, dictionary }: Props) {
 
       <button
         type="submit"
-        disabled={status === "sending"}
+        disabled={!captcha || status === "sending"}
         className="lf-btn lf-btn-primary w-full justify-center disabled:opacity-60"
       >
         {status === "sending" ? dictionary.contact.sending : dictionary.contact.submit}
         <span aria-hidden="true">→</span>
       </button>
-    </motion.form>
+    </form>
   );
 }

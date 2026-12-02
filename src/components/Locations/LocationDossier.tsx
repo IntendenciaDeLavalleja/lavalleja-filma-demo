@@ -5,7 +5,6 @@ import type { locationStories } from "../../data/locationStories";
 import type { Locale } from "../../lib/i18n";
 import type { CatalogCopy } from "./catalogCopy";
 import LocationViewer from "./LocationViewer";
-import "./locationDossier.css";
 
 interface Props {
   slug: string;

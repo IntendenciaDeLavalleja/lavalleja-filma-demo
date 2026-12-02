@@ -1,6 +1,7 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import type { CatalogCopy } from "./catalogCopy";
+import { activateFolderSelection } from "./folderSelection";
 
 interface Folder {
   category: string;
@@ -47,12 +48,16 @@ function OpenFile({ children, reduced }: { children: ReactNode; reduced: boolean
 
 export default function ArchiveDrawer({ folders, category, onChoose, copy, children }: Props) {
   const id = useId();
+  const drawer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (drawer.current) activateFolderSelection(drawer.current);
+  }, []);
   const reduced = !!useReducedMotion();
   const index = folders.findIndex(folder => folder.category === (category ?? ""));
   const front = index < 0 ? 0 : index;
   const order = [...folders.keys()].filter(i => i !== front).concat(front);
   return (
-    <div className="archive-drawer" style={{ "--file-color": cardStock[front % cardStock.length].color } as CSSProperties}>
+    <div ref={drawer} className="archive-drawer" style={{ "--file-color": cardStock[front % cardStock.length].color } as CSSProperties}>
       <div className="archive-index" role="group" aria-label={copy.filter}>
         {order.map((i, position) => {
           const { category: choice, count } = folders[i];

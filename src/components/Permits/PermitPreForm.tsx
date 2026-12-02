@@ -1,26 +1,18 @@
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import type { Dictionary } from "../../i18n/es";
 import type { Locale } from "../../lib/i18n";
 import { requestPermitToken } from "../../lib/api";
+import { useArithmeticChallenge } from "../../lib/useArithmeticChallenge";
 
 interface Props {
   locale: Locale;
   dictionary: Dictionary;
 }
 
-function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
 type Status = "idle" | "sending" | "success" | "error";
 
 export default function PermitPreForm({ locale, dictionary }: Props) {
-  const captcha = useMemo(() => {
-    const a = randomInt(2, 9);
-    const b = randomInt(2, 9);
-    return { a, b, expected: a + b };
-  }, []);
+  const captcha = useArithmeticChallenge();
 
   const [email, setEmail] = useState("");
   const [accept, setAccept] = useState(false);
@@ -32,6 +24,7 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!captcha) return;
     setErrorMsg("");
 
     if (!accept) {
@@ -40,7 +33,7 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
     }
 
     const numericAnswer = Number(answer);
-    if (!Number.isFinite(numericAnswer) || numericAnswer !== captcha.expected) {
+    if (!Number.isFinite(numericAnswer) || numericAnswer !== captcha.a + captcha.b) {
       setStatus("error");
       setErrorMsg(t.captchaLabel);
       return;
@@ -70,12 +63,7 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
 
   if (status === "success") {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="lf-card rounded-2xl p-8"
-      >
+      <div role="status" className="lf-card lf-form-result rounded-2xl p-8">
         <p className="lf-mono text-[0.65rem] uppercase tracking-[0.32em] text-primary">
           {t.eyebrow}
         </p>
@@ -83,16 +71,13 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
           {dictionary.permits.step2.title}
         </h3>
         <p className="mt-4 text-base text-base-content/80">{t.success}</p>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.form
+    <form
       onSubmit={handleSubmit}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
       className="lf-card space-y-6 rounded-2xl p-8"
     >
       <p className="lf-mono text-[0.65rem] uppercase tracking-[0.32em] text-primary">
@@ -134,12 +119,13 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
           htmlFor="permit-captcha"
           className="lf-mono block text-[0.7rem] uppercase tracking-[0.22em] text-base-content/55"
         >
-          {t.captchaLabel}: {captcha.a} + {captcha.b} = ?
+          {t.captchaLabel}{captcha && `: ${captcha.a} + ${captcha.b} = ?`}
         </label>
         <input
           id="permit-captcha"
           type="number"
           required
+          disabled={!captcha}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           className="lf-input mt-2"
@@ -155,12 +141,12 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
 
       <button
         type="submit"
-        disabled={status === "sending"}
+        disabled={!captcha || status === "sending"}
         className="lf-btn lf-btn-primary w-full justify-center disabled:opacity-60"
       >
         {status === "sending" ? t.sending : t.submit}
         <span aria-hidden="true">→</span>
       </button>
-    </motion.form>
+    </form>
   );
 }

@@ -30,7 +30,6 @@ export default function LocationsExplorer({ locale }: { locale: Locale }) {
   }));
 
   useEffect(() => {
-    const catalogPath = window.location.pathname;
     historyGroup.current = history.state?.locationCatalogKey || String(performance.timeOrigin + performance.now());
 
     function restoreEntry() {
@@ -44,27 +43,37 @@ export default function LocationsExplorer({ locale }: { locale: Locale }) {
     }
 
     restoreEntry();
-
-    function followHistory(event: PopStateEvent) {
-      if (window.location.pathname !== catalogPath) return;
-      if (event.state?.locationCatalogKey !== historyGroup.current) return;
-      restoreEntry();
-    }
-
-    window.addEventListener("popstate", followHistory, true);
-    return () => window.removeEventListener("popstate", followHistory, true);
+    document.addEventListener("catalog:history", restoreEntry);
+    return () => document.removeEventListener("catalog:history", restoreEntry);
   }, []);
 
   useLayoutEffect(() => {
     if (!returnPoint) return;
-    // Restore after the filtered grid has rendered.
-    const frame = requestAnimationFrame(() => {
-      if (Number.isFinite(returnPoint.scroll)) {
-        window.scrollTo({ top: returnPoint.scroll, behavior: "instant" });
+    const { slug, scroll } = returnPoint;
+    const pocket = document.querySelector(".archive-pocket");
+    if (!pocket) return;
+
+    function restoreFocus() {
+      const card = document.getElementById(`scout-card-${slug}`);
+      if (!card || card.closest("[inert]")) return;
+
+      if (Number.isFinite(scroll)) {
+        window.scrollTo({ top: scroll, behavior: "instant" });
       }
-      document.getElementById(`scout-card-${returnPoint.slug}`)?.focus({ preventScroll: true });
+      card.focus({ preventScroll: true });
+      if (document.activeElement === card) observer.disconnect();
+    }
+
+    const observer = new MutationObserver(restoreFocus);
+    // Folder transitions can briefly leave the outgoing grid inert or remove it.
+    const frame = requestAnimationFrame(() => {
+      observer.observe(pocket, { childList: true, subtree: true, attributes: true, attributeFilter: ["inert"] });
+      restoreFocus();
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [returnPoint]);
 
   function chooseFolder(choice: string | null) {
@@ -82,10 +91,15 @@ export default function LocationsExplorer({ locale }: { locale: Locale }) {
   function openLocation(event: MouseEvent<HTMLAnchorElement>, slug: string) {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
     event.preventDefault();
+    const currentEntry = history.state;
+    // A card can still be finishing its exit animation after a folder change.
+    const activeCategory = currentEntry?.locationCatalogKey === historyGroup.current && "locationCatalogCategory" in currentEntry
+      ? currentEntry.locationCatalogCategory
+      : category;
     const state = {
-      ...history.state,
+      ...currentEntry,
       locationCatalogKey: historyGroup.current,
-      locationCatalogCategory: category,
+      locationCatalogCategory: activeCategory,
       locationCatalogFocus: slug,
       locationCatalogScroll: window.scrollY,
     };

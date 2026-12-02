@@ -8,12 +8,12 @@ function setText(element: Element | null, value: string) {
   if (element && element.textContent !== value) element.textContent = value;
 }
 
-export async function refreshMobileRoll() {
-  const roll = document.querySelector<HTMLOListElement>("[data-film-locale]");
-  const locale = roll?.dataset.filmLocale;
-  if (!roll || !isLocale(locale)) return;
+export async function refreshMobileRoll(roll: HTMLOListElement) {
+  const locale = roll.dataset.filmLocale;
+  if (!roll.isConnected || !isLocale(locale)) return;
 
   const bundle = await fetchSiteBundle(locale);
+  if (!roll.isConnected) return;
   const { dictionary, pages } = buildContent(bundle, dictionaries[locale]);
   const { panels, panelContent } = resolveHomePanels(dictionary, pages.home);
   const names: Record<string, string> = JSON.parse(roll.dataset.placeNames ?? "{}");

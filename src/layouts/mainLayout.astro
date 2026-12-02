@@ -1,5 +1,10 @@
 ---
 import "../styles/global.css";
+import "../components/Locations/catalog.css";
+import "../components/Locations/archive.css";
+import "../components/Locations/archivePhotos.css";
+import "../components/Locations/locationDossier.css";
+import { ClientRouter, fade } from "astro:transitions";
 import SiteNavbar from "../components/Navbar/SiteNavbar.astro";
 import BigFooter from "../components/Footer/BigFooter";
 import {
@@ -54,7 +59,7 @@ const structuredData = route === "home" ? JSON.stringify({
 ---
 
 <!doctype html>
-<html lang={locale} data-theme="lavalleja">
+<html lang={locale} data-theme="lavalleja" transition:animate={fade({ duration: "140ms" })}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -88,6 +93,17 @@ const structuredData = route === "home" ? JSON.stringify({
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
 
     {structuredData && <script type="application/ld+json" set:html={structuredData} />}
+    <script is:inline>
+      // Register before ClientRouter so it leaves the dossier's history to the catalog.
+      window.addEventListener("popstate", (event) => {
+        const catalog = document.querySelector("[data-catalog-path]");
+        const path = location.pathname.replace(/\/?$/, "/");
+        if (!event.state?.locationCatalogKey || catalog?.dataset.catalogPath !== path) return;
+        event.stopImmediatePropagation();
+        document.dispatchEvent(new Event("catalog:history"));
+      }, true);
+    </script>
+    <ClientRouter fallback="swap" />
   </head>
   <body class="bg-base-200 text-base-content antialiased">
     <SiteNavbar locale={locale} pathname={pathname} />
@@ -95,3 +111,9 @@ const structuredData = route === "home" ? JSON.stringify({
     <BigFooter client:visible locale={locale} />
   </body>
 </html>
+
+<script>
+  import { retainFolderSelection } from "../components/Locations/folderSelection";
+
+  document.addEventListener("click", retainFolderSelection, true);
+</script>

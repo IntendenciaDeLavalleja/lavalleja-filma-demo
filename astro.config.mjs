@@ -6,7 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   output: "static",
   site: process.env.SITE_URL?.trim() || undefined,
-  trailingSlash: "always",
+  // The local Flask proxy also serves paths without a trailing slash.
+  trailingSlash: "ignore",
   prefetch: {
     prefetchAll: false,
     defaultStrategy: "hover",
