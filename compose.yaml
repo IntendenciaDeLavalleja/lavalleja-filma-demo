@@ -1,0 +1,74 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:?}
+    expose:
+      - "80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      FLASK_ENV: production
+      FLASK_DEBUG: "0"
+      SECRET_KEY: ${SECRET_KEY:?}
+      FRONTEND_URL: ${SITE_URL:?}
+      MARIADB_HOST: db
+      MARIADB_DATABASE: lavalleja_filma
+      MARIADB_USER: filma
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      MAIL_SERVER: ${MAIL_SERVER:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USE_TLS: ${MAIL_USE_TLS:-true}
+      MAIL_USE_SSL: ${MAIL_USE_SSL:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-}
+      FILMA_NOTIFICATIONS_EMAIL: ${FILMA_NOTIFICATIONS_EMAIL:-}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-}
+      MINIO_SECURE: ${MINIO_SECURE:-true}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-lavalleja-filma-uploads}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-}
+      MINIO_REGION: ${MINIO_REGION:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - default
+      - data
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: lavalleja_filma
+      MARIADB_USER: filma
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes:
+      - database:/var/lib/mysql
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      start_period: 45s
+      retries: 8
+    restart: unless-stopped
+
+networks:
+  data:
+    internal: true
+
+volumes:
+  database:

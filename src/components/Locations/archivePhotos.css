@@ -1,0 +1,122 @@
+.archive-papers .scout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, 29%)), 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
+
+.archive-papers .scout-grid > li,
+.archive-papers .scout-grid > li:nth-child(-n + 2) {
+  grid-column: auto;
+  min-width: 0;
+}
+
+.archive-papers .scout-card {
+  --photo-ink: #2e2922;
+  --photo-rust: #774730;
+  container: archive-photo / inline-size;
+  display: block;
+  position: relative;
+  scroll-margin-block-start: 6rem;
+  padding: clamp(.5rem, 1vw, .8rem);
+  color: var(--photo-ink);
+  background: linear-gradient(135deg, #fffaf0 0%, #f5edda 80%, #e7dbc0);
+  border: 1px solid #a69b81;
+  border-block-start-color: #fff9e9;
+  border-radius: 1px 2px 3px 1px;
+  box-shadow: 0 1px 1px #49311f4d, 1px 4px 5px -3px #49311f66;
+}
+
+.archive-papers .scout-image {
+  border-radius: 1px;
+  background-color: #564d40;
+}
+
+.archive-papers .scout-image img {
+  display: block;
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.archive-papers .scout-card-count {
+  inset: auto .45rem .45rem auto;
+  padding: .2rem .38rem;
+  border: 1px solid #ded0b6;
+  border-radius: 1px;
+  color: #342b22;
+  background: #faf2e0;
+  box-shadow: 1px 1px 2px #271f1466;
+  font-size: .64rem;
+  letter-spacing: .065em;
+}
+
+.archive-papers .scout-card-info {
+  margin: .68rem .25rem 0;
+  padding-top: .55rem;
+  border-top: 1px solid #bfb299;
+}
+
+.archive-papers .scout-category {
+  color: var(--photo-rust);
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .11em;
+}
+
+.archive-papers .scout-card-info h2 {
+  margin-block-start: .22rem;
+  font: bold 1.4rem/1.1 "Courier New", Courier, monospace;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.archive-papers .scout-card-open {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 1.75rem;
+  margin: .55rem .25rem 0;
+  padding-top: .32rem;
+  border-top: 1px dashed #bfb299;
+  color: var(--photo-rust);
+  font: 650 .68rem/1.35 "JetBrains Mono", "Courier New", monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.archive-papers .scout-card-open span { font: 1.08rem/1 system-ui, sans-serif; }
+
+.archive-papers .scout-card-tagline {
+  margin: .4rem .25rem .55rem;
+  color: #554a3c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.archive-papers .scout-card:is(:hover, :focus-visible) .scout-card-open {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.archive-papers .scout-card:focus-visible {
+  outline: 3px solid #503222;
+  outline-offset: 3px;
+}
+
+@container archive-photo (min-width: 24rem) {
+  .archive-papers .scout-card-info h2 { font-size: 1.65rem; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .archive-papers .scout-card {
+    transition: transform 220ms ease-out, box-shadow 220ms ease-out;
+  }
+  .archive-papers .scout-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 2px 2px #49311f30, 1px 9px 12px -7px #49311f80;
+  }
+  .archive-papers .scout-card:is(:hover, :focus-visible) .scout-image > img {
+    transform: none;
+  }
+}

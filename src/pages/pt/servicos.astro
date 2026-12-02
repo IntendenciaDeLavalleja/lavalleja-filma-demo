@@ -1,0 +1,11 @@
+---
+import MainLayout from "../../layouts/mainLayout.astro";
+import ServicesPage from "../../components/Pages/ServicesPage";
+import { detectLocaleFromPath } from "../../lib/i18n";
+
+const locale = detectLocaleFromPath(Astro.url.pathname);
+---
+
+<MainLayout>
+  <ServicesPage client:load locale={locale} />
+</MainLayout>

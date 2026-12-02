@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Lavalleja Filma — Admin{% endblock %}</title>
+
+  <!-- Tailwind v3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#6366f1', dark: '#4f46e5', light: '#a5b4fc' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.625rem 0.75rem; border-radius: 0.75rem;
+      font-size: 0.875rem; font-weight: 500;
+      color: rgb(203 213 225);
+      transition: all 150ms ease;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+    .nav-link.active { background: rgba(255,255,255,0.15); color: white; }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full bg-slate-100">
+
+{% if current_user.is_authenticated %}
+<div class="flex h-full min-h-screen">
+
+  <aside class="hidden lg:flex lg:flex-col w-64 bg-gradient-to-b from-indigo-900 via-indigo-800 to-purple-900 shadow-2xl flex-shrink-0">
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-white/10">
+      <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-white font-bold text-base leading-none">Lavalleja Filma</p>
+        <p class="text-indigo-200 text-xs mt-0.5 font-medium">Panel de Administración</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+      <p class="text-indigo-300 text-xs font-semibold uppercase tracking-widest px-3 mb-3">Gestión</p>
+
+      <a href="{{ url_for('admin.dashboard') }}"
+         class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+        Dashboard
+      </a>
+      <a href="{{ url_for('admin.pages') }}"
+         class="nav-link {% if 'admin.pages' in request.endpoint or 'admin.page_' in request.endpoint %}active{% endif %}">
+        Páginas
+      </a>
+      <a href="{{ url_for('admin.page_sections') }}"
+         class="nav-link {% if 'admin.page_section' in request.endpoint %}active{% endif %}">
+        Secciones
+      </a>
+      <a href="{{ url_for('admin.locations') }}"
+         class="nav-link {% if 'admin.location' in request.endpoint and 'category' not in request.endpoint %}active{% endif %}">
+        Locaciones
+      </a>
+      <a href="{{ url_for('admin.location_categories') }}"
+         class="nav-link {% if 'admin.location_category' in request.endpoint %}active{% endif %}">
+        Categorías Locaciones
+      </a>
+      <a href="{{ url_for('admin.local_services') }}"
+         class="nav-link {% if 'admin.local_service' in request.endpoint and 'category' not in request.endpoint %}active{% endif %}">
+        Servicios
+      </a>
+      <a href="{{ url_for('admin.service_categories') }}"
+         class="nav-link {% if 'admin.service_category' in request.endpoint %}active{% endif %}">
+        Categorías Servicios
+      </a>
+      <a href="{{ url_for('admin.permits') }}"
+         class="nav-link {% if 'admin.permit' in request.endpoint %}active{% endif %}">
+        Solicitudes
+      </a>
+      <a href="{{ url_for('admin.contact_messages') }}"
+         class="nav-link {% if 'admin.contact_message' in request.endpoint %}active{% endif %}">
+        Mensajes
+      </a>
+      <a href="{{ url_for('admin.site_settings') }}"
+         class="nav-link {% if 'admin.site_setting' in request.endpoint %}active{% endif %}">
+        Configuración
+      </a>
+      <a href="{{ url_for('admin.users') }}"
+         class="nav-link {% if 'admin.user' in request.endpoint and '2fa' not in request.endpoint %}active{% endif %}">
+        Usuarios
+      </a>
+
+      {% if current_user.is_super_admin %}
+      <div class="pt-4">
+        <p class="text-indigo-300 text-xs font-semibold uppercase tracking-widest px-3 mb-3">Super Admin</p>
+        <a href="{{ url_for('admin.logs') }}"
+           class="nav-link {% if request.endpoint == 'admin.logs' %}active{% endif %}">
+          Registro de Actividad
+        </a>
+      </div>
+      {% endif %}
+    </nav>
+
+    <div class="border-t border-white/10 px-4 py-4">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-9 h-9 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-sm">
+          {{ current_user.name[0].upper() }}
+        </div>
+        <div class="min-w-0">
+          <p class="text-white text-sm font-semibold truncate">{{ current_user.name }}</p>
+          <p class="text-indigo-300 text-xs truncate">
+            {% if current_user.is_super_admin %}Super Admin{% else %}Administrador{% endif %}
+          </p>
+        </div>
+      </div>
+      <a href="{{ url_for('admin.logout') }}"
+         class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-all duration-150 font-medium">
+        Cerrar sesión
+      </a>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between lg:justify-end shadow-sm">
+      <div class="flex items-center gap-2 lg:hidden">
+        <span class="text-indigo-700 font-bold text-lg">Lavalleja Filma</span>
+        <span class="text-slate-400 text-sm">Admin</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-slate-500">{{ current_user.email }}</span>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold
+          {% if current_user.is_super_admin %}bg-purple-100 text-purple-700
+          {% else %}bg-indigo-100 text-indigo-700{% endif %}">
+          {% if current_user.is_super_admin %}Super Admin{% else %}Admin{% endif %}
+        </span>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="px-6 pt-4 space-y-2">
+      {% for category, message in messages %}
+      <div class="flex items-start gap-3 p-4 rounded-2xl border
+        {% if category == 'error' %}bg-rose-50 border-rose-200 text-rose-800
+        {% elif category == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
+        {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %} shadow-sm">
+        <p class="text-sm font-medium flex-1">{{ message }}</p>
+        <button type="button" onclick="this.closest('div').remove()"
+          class="ml-auto -mr-1 -mt-0.5 p-1 rounded-lg opacity-60 hover:opacity-100 transition-opacity flex-shrink-0">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/>
+          </svg>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main class="flex-1 p-6 overflow-y-auto">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+<main class="min-h-screen flex items-center justify-center bg-slate-100 p-4">
+  {% block auth_content %}{% endblock %}
+</main>
+{% endif %}
+
+</body>
+</html>

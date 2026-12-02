@@ -1,0 +1,59 @@
+.film-home {
+  --film-base: #191613;
+  --film-ink: #faf1e1;
+  --film-mark: #edab68;
+  --rail-width: clamp(24px, 6vw, 37px);
+  padding: 4rem max(0px, env(safe-area-inset-right)) 0 max(0px, env(safe-area-inset-left));
+  background: #0d0c0a;
+  color: var(--film-ink);
+}
+
+.film-roll {
+  position: relative;
+  isolation: isolate;
+  list-style: none;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: .4rem var(--rail-width) 1.4rem;
+  background: var(--film-base);
+  border-inline: 1px solid #624d39;
+}
+
+/* The repeating perforations belong to the whole strip, including the gaps between frames. */
+.film-roll::before,
+.film-roll::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: var(--rail-width);
+  pointer-events: none;
+  background: center top / 12px 32px repeat-y
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='32' viewBox='0 0 12 32'%3E%3Crect x='1' y='8' width='10' height='13' rx='2.1' fill='%23b9ad94'/%3E%3Cpath d='M3 9h6' stroke='%23e5d9c2'/%3E%3C/svg%3E");
+}
+.film-roll::before { left: 0; }
+.film-roll::after { right: 0; }
+.film-frame + .film-frame { border-top: 1px solid #514231; }
+.film-link { display: block; color: inherit; text-decoration: none; }
+.film-link:focus-visible { outline: 2px solid var(--film-mark); outline-offset: 3px; }
+.film-edge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  min-height: 2rem;
+  color: var(--film-mark);
+  font-size: .63rem;
+  line-height: 1.4;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.film-edge i { font-style: normal; }
+.film-edge span:last-child { text-align: end; }
+.film-photo { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; background: #11100f; }
+.film-caption { padding: 1rem .15rem 1.1rem; }
+.film-section { color: var(--film-mark); font-size: .65rem; line-height: 1.5; letter-spacing: .18em; text-transform: uppercase; }
+.film-caption :is(h1,h2) { margin-top: .35rem; font-size: clamp(2rem, 1.2rem + 3.4vw, 3.3rem); line-height: 1.02; text-wrap: balance; }
+.film-description { margin-top: .55rem; color: #ded6c9; font-size: .925rem; line-height: 1.5; max-width: 58ch; text-wrap: pretty; }
+.film-action { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; margin-top: .25rem; font-size: .9rem; font-weight: 650; }
+.film-action span { color: var(--film-mark); font-size: 1.18em; }
+.film-link:is(:hover, :focus-visible) .film-action { text-decoration: underline; text-underline-offset: .24em; }

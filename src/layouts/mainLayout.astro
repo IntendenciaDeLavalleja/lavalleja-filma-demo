@@ -1,0 +1,69 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import LayoutSelector from "./LayoutSelector";
+import BigFooter from "../components/Footer/BigFooter";
+import SmallFooter from "../components/Footer/SmallFooter";
+import {
+  detectLocaleFromPath,
+  type Locale,
+} from "../lib/i18n";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  canonicalPath?: string;
+}
+
+const { title, description, image, canonicalPath } = Astro.props;
+
+const pathname = Astro.url.pathname;
+const locale: Locale = detectLocaleFromPath(pathname);
+
+const finalTitle = title ?? "Lavalleja Filma";
+const finalDescription = description ?? "Lavalleja Filma";
+const canonical = new URL(canonicalPath ?? pathname, Astro.site ?? Astro.url).toString();
+---
+
+<!doctype html>
+<html lang={locale} data-theme="lavalleja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#0d0c0a" />
+    <meta name="color-scheme" content="dark" />
+
+    <title>{finalTitle}</title>
+    <meta name="description" content={finalDescription} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={finalTitle} />
+    <meta property="og:description" content={finalDescription} />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={finalTitle} />
+    <meta name="twitter:description" content={finalDescription} />
+    {image && <meta name="twitter:image" content={image} />}
+
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <ClientRouter />
+  </head>
+  <body class="bg-base-200 text-base-content antialiased">
+    <LayoutSelector client:only="react" locale={locale} pathname={pathname} />
+    <slot />
+    <div class="hidden lg:block">
+      <BigFooter client:load locale={locale} />
+    </div>
+    <div class="lg:hidden">
+      <SmallFooter client:load locale={locale} />
+    </div>
+  </body>
+</html>

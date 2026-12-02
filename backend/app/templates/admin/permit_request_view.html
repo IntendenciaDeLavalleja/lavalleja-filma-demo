@@ -1,0 +1,215 @@
+{% extends "admin/base.html" %}
+{% block title %}Solicitud {{ permit.code }} — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Solicitud {{ permit.code }}</h1>
+      <p class="text-slate-500 text-sm mt-1">Detalle completo de la solicitud de filmación.</p>
+    </div>
+    <a href="{{ url_for('admin.permits') }}"
+       class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+      ← Volver
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Estado y revisión</h2>
+    
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Estado actual</p>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+          {{ permit.status }}
+        </span>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Revisado por</p>
+        <p class="text-sm text-slate-800">{{ permit.reviewed_by.name if permit.reviewed_by else '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Fecha revisión</p>
+        <p class="text-sm text-slate-800">{{ permit.reviewed_at.strftime('%d/%m/%Y %H:%M') if permit.reviewed_at else '—' }}</p>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin.permit_request_update_status', permit_id=permit.id) }}" class="flex gap-2 items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="flex-1">
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Cambiar estado</label>
+        <select name="status"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+          {% for s in statuses %}
+          <option value="{{ s }}" {% if s == permit.status %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+        Actualizar
+      </button>
+    </form>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Datos de producción</h2>
+    
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Solicitante</p>
+        <p class="text-sm text-slate-800 font-semibold">{{ permit.applicant_name or '—' }}</p>
+        <p class="text-xs text-slate-500">{{ permit.applicant_email }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Empresa</p>
+        <p class="text-sm text-slate-800">{{ permit.company_name or '—' }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">País</p>
+        <p class="text-sm text-slate-800">{{ permit.country or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Tipo de producción</p>
+        <p class="text-sm text-slate-800">{{ permit.production_type or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Idioma</p>
+        <p class="text-sm text-slate-800 uppercase">{{ permit.locale }}</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Título del proyecto</p>
+      <p class="text-sm text-slate-800 font-semibold">{{ permit.project_title or '—' }}</p>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Descripción</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-800 whitespace-pre-wrap">{{ permit.project_description or '—' }}</div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Inicio</p>
+        <p class="text-sm text-slate-800">{{ permit.shooting_start_date.strftime('%d/%m/%Y') if permit.shooting_start_date else '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Fin</p>
+        <p class="text-sm text-slate-800">{{ permit.shooting_end_date.strftime('%d/%m/%Y') if permit.shooting_end_date else '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Jornadas</p>
+        <p class="text-sm text-slate-800">{{ permit.shooting_days or '—' }}</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Equipo (personas)</p>
+      <p class="text-sm text-slate-800">{{ permit.crew_size or '—' }}</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Necesidades especiales</h2>
+    
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Espacio público</p>
+        <p class="text-sm">{% if permit.public_space_required %}<span class="text-emerald-700 font-semibold">Sí</span>{% else %}<span class="text-slate-400">No</span>{% endif %}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Corte de calle</p>
+        <p class="text-sm">{% if permit.street_closure_required %}<span class="text-emerald-700 font-semibold">Sí</span>{% else %}<span class="text-slate-400">No</span>{% endif %}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Apoyo tránsito</p>
+        <p class="text-sm">{% if permit.traffic_support_required %}<span class="text-emerald-700 font-semibold">Sí</span>{% else %}<span class="text-slate-400">No</span>{% endif %}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Drones</p>
+        <p class="text-sm">{% if permit.drones_required %}<span class="text-emerald-700 font-semibold">Sí</span>{% else %}<span class="text-slate-400">No</span>{% endif %}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Edificios municipales</p>
+        <p class="text-sm">{% if permit.municipal_buildings_required %}<span class="text-emerald-700 font-semibold">Sí</span>{% else %}<span class="text-slate-400">No</span>{% endif %}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Escenas especiales</p>
+        <p class="text-sm">{% if permit.special_scenes %}<span class="text-emerald-700 font-semibold">Sí</span>{% else %}<span class="text-slate-400">No</span>{% endif %}</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Locaciones solicitadas</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-800 whitespace-pre-wrap">{{ permit.requested_locations or '—' }}</div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Necesidades técnicas</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-800 whitespace-pre-wrap">{{ permit.technical_needs or '—' }}</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Contacto</h2>
+    
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Nombre</p>
+        <p class="text-sm text-slate-800">{{ permit.contact_name or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Email</p>
+        <p class="text-sm text-slate-800">{{ permit.contact_email or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Teléfono</p>
+        <p class="text-sm text-slate-800">{{ permit.contact_phone or '—' }}</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Enlaces externos</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-800 whitespace-pre-wrap">{{ permit.external_links or '—' }}</div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Comentarios</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-800 whitespace-pre-wrap">{{ permit.comments or '—' }}</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Notas internas</h2>
+    
+    <form method="POST" action="{{ url_for('admin.permit_request_update_notes', permit_id=permit.id) }}" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Notas (solo visible para admin)</label>
+        <textarea name="admin_notes" rows="4"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">{{ permit.admin_notes or '' }}</textarea>
+      </div>
+      <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">
+        Guardar notas
+      </button>
+    </form>
+  </div>
+
+  <div class="flex items-center justify-end gap-3">
+    <form method="POST" action="{{ url_for('admin.permit_request_archive', permit_id=permit.id) }}"
+          onsubmit="return confirm('¿Archivar esta solicitud?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm">
+        Archivar solicitud
+      </button>
+    </form>
+  </div>
+
+  <div class="text-xs text-slate-400 text-center">
+    Creada: {{ permit.created_at.strftime('%d/%m/%Y %H:%M') }} | Actualizada: {{ permit.updated_at.strftime('%d/%m/%Y %H:%M') }}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+---
+import MainLayout from "../../layouts/mainLayout.astro";
+import LocationsPage from "../../components/Pages/LocationsPage";
+import { detectLocaleFromPath } from "../../lib/i18n";
+import { catalogCopy } from "../../components/Locations/catalogCopy";
+import { locationPhotos } from "../../data/locationPhotos";
+
+const locale = detectLocaleFromPath(Astro.url.pathname);
+const copy = catalogCopy[locale];
+---
+
+<MainLayout title={`${copy.title} · Lavalleja Filma`} description={copy.intro} image={new URL(locationPhotos["cerros-de-lavalleja"][0], Astro.site ?? Astro.url).href}>
+  <LocationsPage client:load locale={locale} />
+</MainLayout>

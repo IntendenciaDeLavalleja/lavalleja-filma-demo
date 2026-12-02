@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+{% block title %}Registro de Actividad — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Registro de Actividad</h1>
+    <p class="text-slate-500 text-sm mt-1">Auditoría de acciones del sistema.</p>
+  </div>
+
+  <form method="GET" class="flex gap-2 items-center">
+    <input type="text" name="action" value="{{ action_filter }}" placeholder="Filtrar por acción…"
+      class="flex-1 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+    <input type="text" name="user_id" value="{{ user_filter }}" placeholder="ID usuario…"
+      class="w-32 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+    <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
+      Filtrar
+    </button>
+  </form>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Usuario</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acción</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">IP</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Fecha</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for log in logs %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-3 font-medium text-slate-800">
+              {{ log.user.name if log.user else (log.username or '—') }}
+            </td>
+            <td class="px-6 py-3">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                {{ log.action }}
+              </span>
+            </td>
+            <td class="px-6 py-3 text-slate-500 font-mono text-xs">{{ log.ip_address or '—' }}</td>
+            <td class="px-6 py-3 text-slate-500 text-xs">
+              {{ log.timestamp.strftime('%d/%m/%Y %H:%M') }}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="px-6 py-10 text-center text-slate-400">Sin registros</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

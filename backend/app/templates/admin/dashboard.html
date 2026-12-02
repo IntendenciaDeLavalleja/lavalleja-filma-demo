@@ -1,0 +1,194 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Dashboard</h1>
+    <p class="text-slate-500 text-sm mt-1">Vista general del sistema</p>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-3xl font-extrabold text-slate-900">{{ totals.pages }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">Páginas activas</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-3xl font-extrabold text-slate-900">{{ totals.locations_published }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">Locaciones publicadas</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-3xl font-extrabold text-slate-900">{{ totals.services }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">Servicios activos</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-3xl font-extrabold text-slate-900">{{ totals.permit_requests }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">Solicitudes</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-2xl font-extrabold text-amber-600">{{ totals.permit_requests_new }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">Solicitudes nuevas</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-2xl font-extrabold text-blue-600">{{ totals.permit_requests_in_review }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">En revisión</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-2xl font-extrabold text-indigo-600">{{ totals.contact_messages }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">Mensajes</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <p class="text-2xl font-extrabold text-rose-600">{{ totals.unread_contact_messages }}</p>
+      <p class="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wide">Mensajes no leídos</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide mb-4">Accesos rápidos</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <a href="{{ url_for('admin.location_new') }}"
+         class="px-4 py-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition-colors text-center">
+        + Nueva locación
+      </a>
+      <a href="{{ url_for('admin.local_service_new') }}"
+         class="px-4 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-semibold transition-colors text-center">
+        + Nuevo servicio
+      </a>
+      <a href="{{ url_for('admin.page_new') }}"
+         class="px-4 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition-colors text-center">
+        + Nueva página
+      </a>
+      <a href="{{ url_for('admin.permits') }}"
+         class="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-semibold transition-colors text-center">
+        Ver solicitudes
+      </a>
+    </div>
+  </div>
+
+  {% if recent_messages %}
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Mensajes recientes no leídos</h2>
+      <a href="{{ url_for('admin.contact_messages') }}"
+         class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Ver todos →</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Nombre</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Email</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Asunto</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Fecha</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for msg in recent_messages %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-3 font-medium text-slate-800">{{ msg.name }}</td>
+            <td class="px-6 py-3 text-slate-600 text-xs">{{ msg.email }}</td>
+            <td class="px-6 py-3 text-slate-600 text-xs max-w-xs truncate">{{ msg.subject or '—' }}</td>
+            <td class="px-6 py-3 text-slate-500 text-xs">
+              {{ msg.created_at.strftime('%d/%m/%Y %H:%M') }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Solicitudes recientes</h2>
+      <a href="{{ url_for('admin.permits') }}"
+         class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Ver todas →</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Código</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Proyecto</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Estado</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Fecha</th>
+            <th class="text-right px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for p in recent_permits %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-3 font-mono text-xs text-slate-700">{{ p.code }}</td>
+            <td class="px-6 py-3 text-slate-800">{{ p.project_title or '—' }}</td>
+            <td class="px-6 py-3">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                {{ p.status }}
+              </span>
+            </td>
+            <td class="px-6 py-3 text-slate-500 text-xs">
+              {{ p.created_at.strftime('%d/%m/%Y %H:%M') }}
+            </td>
+            <td class="px-6 py-3 text-right">
+              <a href="{{ url_for('admin.permit_request_view', permit_id=p.id) }}"
+                 class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Ver detalle</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="px-6 py-8 text-center text-slate-400">Sin solicitudes recientes</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Actividad Reciente</h2>
+      {% if current_user.is_super_admin %}
+      <a href="{{ url_for('admin.logs') }}"
+         class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Ver todos →</a>
+      {% endif %}
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Usuario</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acción</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">IP</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Fecha</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for log in recent_logs %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-3 font-medium text-slate-800">
+              {{ log.user.name if log.user else (log.username or '—') }}
+            </td>
+            <td class="px-6 py-3">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                {{ log.action }}
+              </span>
+            </td>
+            <td class="px-6 py-3 text-slate-500 font-mono text-xs">{{ log.ip_address or '—' }}</td>
+            <td class="px-6 py-3 text-slate-500 text-xs">
+              {{ log.timestamp.strftime('%d/%m/%Y %H:%M') }}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="px-6 py-8 text-center text-slate-400">Sin actividad reciente</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

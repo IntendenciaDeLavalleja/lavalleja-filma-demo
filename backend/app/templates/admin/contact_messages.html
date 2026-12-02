@@ -1,0 +1,90 @@
+{% extends "admin/base.html" %}
+{% block title %}Mensajes de Contacto — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Mensajes de Contacto</h1>
+    <p class="text-slate-500 text-sm mt-1">Mensajes recibidos desde el formulario público de contacto.</p>
+  </div>
+
+  <form method="GET" class="flex flex-wrap gap-2 items-center">
+    <select name="read" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <option value="">Todos</option>
+      <option value="no" {% if read_filter == 'no' %}selected{% endif %}>No leídos</option>
+      <option value="yes" {% if read_filter == 'yes' %}selected{% endif %}>Leídos</option>
+    </select>
+    <input type="text" name="search" value="{{ search }}" placeholder="Buscar..."
+           class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+    <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
+      Filtrar
+    </button>
+  </form>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Nombre</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Email</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Asunto</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Idioma</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Estado</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Fecha</th>
+            <th class="text-right px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for msg in items %}
+          <tr class="hover:bg-slate-50 transition-colors {% if not msg.is_read %}bg-blue-50/30{% endif %}">
+            <td class="px-6 py-3.5 text-slate-800 font-semibold">{{ msg.name }}</td>
+            <td class="px-6 py-3.5 text-slate-600 text-xs">{{ msg.email }}</td>
+            <td class="px-6 py-3.5 text-slate-600 text-xs max-w-xs truncate">{{ msg.subject or '—' }}</td>
+            <td class="px-6 py-3.5 text-slate-600 text-xs uppercase">{{ msg.locale }}</td>
+            <td class="px-6 py-3.5">
+              {% if msg.is_read %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">leído</span>
+              {% else %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">nuevo</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5 text-slate-500 text-xs">
+              {{ msg.created_at.strftime('%d/%m/%Y %H:%M') }}
+            </td>
+            <td class="px-6 py-3.5 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="{{ url_for('admin.contact_message_view', message_id=msg.id) }}"
+                   class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Ver</a>
+                {% if msg.is_read %}
+                <form method="POST" action="{{ url_for('admin.contact_message_mark_unread', message_id=msg.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-slate-600 hover:text-slate-800 font-semibold">Marcar no leído</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('admin.contact_message_mark_read', message_id=msg.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-emerald-600 hover:text-emerald-800 font-semibold">Marcar leído</button>
+                </form>
+                {% endif %}
+                {% if current_user.is_super_admin %}
+                <form method="POST" action="{{ url_for('admin.contact_message_delete', message_id=msg.id) }}" class="inline"
+                      onsubmit="return confirm('¿Eliminar este mensaje?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-semibold">Eliminar</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="px-6 py-10 text-center text-slate-400">Sin mensajes registrados</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

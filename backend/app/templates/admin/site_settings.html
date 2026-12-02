@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+{% block title %}Configuración del Sitio — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Configuración del Sitio</h1>
+      <p class="text-slate-500 text-sm mt-1">Gestiona las configuraciones globales del sitio público.</p>
+    </div>
+    <a href="{{ url_for('admin.site_setting_new') }}"
+       class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+      + Nueva configuración
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Key</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Valor</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Orden</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Estado</th>
+            <th class="text-right px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for setting in items %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-3.5 font-mono text-xs text-slate-700">{{ setting.key }}</td>
+            <td class="px-6 py-3.5 text-slate-600 text-xs max-w-xs truncate">{{ setting.value or '—' }}</td>
+            <td class="px-6 py-3.5 text-slate-600">{{ setting.order }}</td>
+            <td class="px-6 py-3.5">
+              {% if setting.is_active %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">activa</span>
+              {% else %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">inactiva</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="{{ url_for('admin.site_setting_edit', setting_id=setting.id) }}"
+                   class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Editar</a>
+                <form method="POST" action="{{ url_for('admin.site_setting_toggle_active', setting_id=setting.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-slate-600 hover:text-slate-800 font-semibold">
+                    {{ 'Desactivar' if setting.is_active else 'Activar' }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.site_setting_delete', setting_id=setting.id) }}" class="inline"
+                      onsubmit="return confirm('¿Eliminar esta configuración?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-semibold">Eliminar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="px-6 py-10 text-center text-slate-400">Sin configuraciones registradas</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

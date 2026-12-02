@@ -1,0 +1,144 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Editar' if section else 'Nueva' }} Sección — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+      {{ 'Editar' if section else 'Nueva' }} Sección
+    </h1>
+    <p class="text-slate-500 text-sm mt-1">
+      {{ 'Modificá los datos de la sección.' if section else 'Creá una nueva sección dentro de una página.' }}
+    </p>
+  </div>
+
+  <form method="POST" class="space-y-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+      <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Datos base</h2>
+      
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">
+          Página <span class="text-rose-500">*</span>
+        </label>
+        <select name="page_id" required
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+          <option value="">Seleccioná una página</option>
+          {% for p in pages %}
+          <option value="{{ p.id }}"
+                  {% if form_data.get('page_id')|int == p.id or (section and section.page_id == p.id) %}selected{% endif %}>
+            {{ p.slug }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">
+          Section Key <span class="text-rose-500">*</span>
+        </label>
+        <input type="text" name="section_key" required
+               value="{{ form_data.get('section_key', '') or (section.section_key if section else '') }}"
+               pattern="[a-z0-9_\-]+"
+               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+               placeholder="ejemplo_seccion" />
+        <p class="text-xs text-slate-400 mt-1">Identificador único. Solo minúsculas, números, guiones y guiones bajos.</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">URL de imagen</label>
+        <input type="url" name="image_url"
+               value="{{ form_data.get('image_url', '') or (section.image_url if section else '') }}"
+               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+               placeholder="https://..." />
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">URL de CTA</label>
+          <input type="url" name="cta_url"
+                 value="{{ form_data.get('cta_url', '') or (section.cta_url if section else '') }}"
+                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                 placeholder="https://..." />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Label de CTA</label>
+          <input type="text" name="cta_label"
+                 value="{{ form_data.get('cta_label', '') or (section.cta_label if section else '') }}"
+                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                 placeholder="discover" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Orden</label>
+          <input type="number" name="order" min="0"
+                 value="{{ form_data.get('order', '') or (section.order if section else '0') }}"
+                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+        </div>
+        <div class="flex items-end">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="is_active"
+                   {% if form_data.get('is_active') == 'on' or (section and section.is_active) or (not section and not form_data) %}checked{% endif %}
+                   class="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" />
+            <span class="text-sm text-slate-700">Activa</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    {% for lang in languages %}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+      <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">
+        Traducción {{ lang|upper }}
+        {% if lang == 'es' %}<span class="text-rose-500 text-xs ml-2">(obligatorio)</span>{% endif %}
+      </h2>
+      
+      {% set tr = section.translation_for(lang) if section else None %}
+      
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Eyebrow</label>
+        <input type="text" name="{{ lang }}_eyebrow"
+               value="{{ form_data.get(lang + '_eyebrow', '') or (tr.eyebrow if tr else '') }}"
+               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">
+          Título {% if lang == 'es' %}<span class="text-rose-500">*</span>{% endif %}
+        </label>
+        <input type="text" name="{{ lang }}_title"
+               value="{{ form_data.get(lang + '_title', '') or (tr.title if tr else '') }}"
+               {% if lang == 'es' %}required{% endif %}
+               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Subtítulo</label>
+        <textarea name="{{ lang }}_subtitle" rows="2"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">{{ form_data.get(lang + '_subtitle', '') or (tr.subtitle if tr else '') }}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Body</label>
+        <textarea name="{{ lang }}_body" rows="4"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">{{ form_data.get(lang + '_body', '') or (tr.body if tr else '') }}</textarea>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="flex items-center justify-end gap-3">
+      <a href="{{ url_for('admin.page_sections') }}"
+         class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+        Cancelar
+      </a>
+      <button type="submit"
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">
+        {{ 'Guardar cambios' if section else 'Crear sección' }}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

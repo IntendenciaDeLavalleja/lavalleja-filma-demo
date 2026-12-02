@@ -1,0 +1,123 @@
+{% extends "admin/base.html" %}
+{% block title %}Locaciones — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Locaciones</h1>
+      <p class="text-slate-500 text-sm mt-1">Gestiona las locaciones audiovisuales de Lavalleja.</p>
+    </div>
+    <a href="{{ url_for('admin.location_new') }}"
+       class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+      + Nueva locación
+    </a>
+  </div>
+
+  <form method="GET" class="flex flex-wrap gap-2 items-center">
+    <select name="category_id" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <option value="">Todas las categorías</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if cat.id == category_filter %}selected{% endif %}>
+        {% set tr_es = cat.translation_for('es') %}
+        {{ tr_es.name if tr_es else cat.slug }}
+      </option>
+      {% endfor %}
+    </select>
+    <select name="published" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <option value="">Publicación</option>
+      <option value="yes" {% if published_filter == 'yes' %}selected{% endif %}>Publicadas</option>
+      <option value="no" {% if published_filter == 'no' %}selected{% endif %}>No publicadas</option>
+    </select>
+    <select name="active" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <option value="">Estado</option>
+      <option value="yes" {% if active_filter == 'yes' %}selected{% endif %}>Activas</option>
+      <option value="no" {% if active_filter == 'no' %}selected{% endif %}>Inactivas</option>
+    </select>
+    <input type="text" name="search" value="{{ search }}" placeholder="Buscar..."
+           class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+    <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
+      Filtrar
+    </button>
+  </form>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Slug</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Nombre (ES)</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Categoría</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Localidad</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Estado</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Publicada</th>
+            <th class="text-right px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for loc in items %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-3.5 font-mono text-xs text-slate-700">{{ loc.slug }}</td>
+            <td class="px-6 py-3.5 text-slate-800">
+              {% set tr_es = loc.translation_for('es') %}
+              {{ tr_es.name if tr_es else '—' }}
+            </td>
+            <td class="px-6 py-3.5 text-slate-600 text-xs">
+              {% if loc.category %}
+                {% set cat_tr = loc.category.translation_for('es') %}
+                {{ cat_tr.name if cat_tr else loc.category.slug }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5 text-slate-600 text-xs">{{ loc.locality or '—' }}</td>
+            <td class="px-6 py-3.5">
+              {% if loc.is_active %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">activa</span>
+              {% else %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">inactiva</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5">
+              {% if loc.is_published %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">publicada</span>
+              {% else %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">borrador</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="{{ url_for('admin.location_edit', location_id=loc.id) }}"
+                   class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Editar</a>
+                <form method="POST" action="{{ url_for('admin.location_toggle_active', location_id=loc.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-slate-600 hover:text-slate-800 font-semibold">
+                    {{ 'Desactivar' if loc.is_active else 'Activar' }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.location_toggle_published', location_id=loc.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-blue-600 hover:text-blue-800 font-semibold">
+                    {{ 'Despublicar' if loc.is_published else 'Publicar' }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.location_delete', location_id=loc.id) }}" class="inline"
+                      onsubmit="return confirm('¿Eliminar esta locación?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-semibold">Eliminar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="px-6 py-10 text-center text-slate-400">Sin locaciones registradas</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

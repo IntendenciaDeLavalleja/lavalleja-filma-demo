@@ -1,0 +1,169 @@
+.scout-page {
+  background: radial-gradient(ellipse at 18% 0, #30332a 0, transparent 46rem), #1d201b;
+  padding-block-start: clamp(7rem, 8.5vw, 9rem);
+}
+.scout-intro { padding-bottom: clamp(1.5rem, 3vw, 2.8rem); }
+.scout-intro h1 {
+  max-width: none;
+  font-size: clamp(3.5rem, 6.6vw, 6.4rem);
+  color: #f3ecda;
+}
+.scout-intro p { color: #d4d0bf; }
+
+.archive-drawer {
+  --stock-grain: url("/materiales/cartulina-archivo.webp");
+  --edge: clamp(.55rem, 1.05vw, 1.05rem);
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--edge) + .45rem) var(--edge) var(--edge);
+  border: 1px solid #525648;
+  border-radius: .65rem .65rem .4rem .4rem;
+  background: linear-gradient(#282b24, #414238 24rem, #383a31);
+  box-shadow: inset 0 3px 8px #10120ecc, inset 0 -2px 2px #77776666, 0 12px 32px #0e110c59;
+  overflow-anchor: none;
+}
+.archive-index { position: relative; z-index: 2; }
+.archive-index-row {
+  position: relative;
+  --ear-width: clamp(12rem, 21%, 18rem);
+  --ear-left: var(--tab-offset);
+  --shoulder: 1.9rem;
+}
+.archive-folder {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3.15rem;
+  color: #302a20;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 -1px 0 #e1d4b191) drop-shadow(0 -2px 2px #19181252);
+}
+.archive-index-row:last-child .archive-stock { bottom: -.6rem; }
+.archive-stock, .archive-pocket, .archive-turning-cover {
+  background-color: var(--file-color);
+  background-image: linear-gradient(110deg, #fff8d522, transparent 48%, #4b381216), var(--stock-grain);
+  background-blend-mode: normal, soft-light;
+  background-size: auto, 405px 405px;
+}
+.archive-stock {
+  position: absolute;
+  inset: 0 0 -2.1rem;
+  border-radius: .28rem;
+  background-image: linear-gradient(to bottom, #fffbed48, transparent 61%, #65502d18), var(--stock-grain);
+  /* The shoulder and tab are cut from one uninterrupted sheet of card. */
+  clip-path: polygon(0 var(--shoulder),
+    calc(var(--ear-left) - .65rem) var(--shoulder), calc(var(--ear-left) - .25rem) calc(var(--shoulder) - .12rem),
+    var(--ear-left) calc(var(--shoulder) - .44rem), calc(var(--ear-left) + .45rem) .39rem,
+    calc(var(--ear-left) + .7rem) .10rem, calc(var(--ear-left) + 1rem) 0,
+    calc(var(--ear-left) + var(--ear-width) - 1rem) 0, calc(var(--ear-left) + var(--ear-width) - .65rem) .10rem,
+    calc(var(--ear-left) + var(--ear-width) - .4rem) .39rem, calc(var(--ear-left) + var(--ear-width)) calc(var(--shoulder) - .44rem),
+    calc(var(--ear-left) + var(--ear-width) + .25rem) calc(var(--shoulder) - .12rem),
+    calc(var(--ear-left) + var(--ear-width) + .65rem) var(--shoulder), 100% var(--shoulder), 100% 100%, 0 100%);
+}
+.archive-ear {
+  position: absolute;
+  top: .26rem;
+  left: var(--ear-left);
+  width: var(--ear-width);
+  display: grid;
+  place-content: center;
+  min-height: 2rem;
+}
+.archive-tab-label {
+  display: inline-block;
+  padding: .18rem .8rem .13rem;
+  border: 1px solid #7463425c;
+  border-radius: 1px;
+  background: linear-gradient(103deg, #f1e6cb, #e8d9b8 84%, #e0ceaa);
+  box-shadow: inset 0 1px #fffae1b3, 0 1px 1px #493d2761;
+  color: #342b22;
+  font: 700 clamp(.88rem, 1.4vw, 1.15rem)/1.15 "Courier New", Courier, monospace;
+  letter-spacing: -.025em;
+}
+.archive-folder[aria-expanded="true"] .archive-tab-label { background: #fbf1d7; color: #40291a; }
+.archive-folder:focus-visible { outline: none; }
+.archive-folder:focus-visible .archive-tab-label { outline: 3px solid #402b17; outline-offset: 2px; }
+.archive-tally {
+  position: absolute;
+  right: .9rem;
+  bottom: -.04rem;
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+  font: 600 .69rem/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .035em;
+}
+.archive-fold-indicator { font: 500 1.14rem/1 "Courier New", monospace; }
+.archive-pocket {
+  position: relative;
+  z-index: 1;
+  min-height: 3.7rem;
+  overflow: clip;
+  border-radius: 0 0 .22rem .22rem;
+  padding: 1.1rem clamp(.7rem, 2.5vw, 2.2rem) 1.7rem;
+  box-shadow: inset 0 -1px #53452d77, 0 3px 3px #100f0e70;
+}
+.archive-pocket::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto .55rem .45rem;
+  height: .2rem;
+  border-block: 1px solid #79654250;
+  box-shadow: 0 1px #fff1bc4d;
+}
+.archive-open-file { position: relative; perspective: 900px; perspective-origin: center top; }
+.archive-papers {
+  position: relative;
+  padding: clamp(.75rem, 2vw, 1.65rem);
+  color: #392f24;
+  background: linear-gradient(100deg, #e7dbbd, #eee5ce 50%, #e7dcc1);
+  border: 1px solid #b7a37c;
+  box-shadow: 2px 2px 0 #cfc19e, 3px 3px 0 #9c8c68, 5px 6px 7px #382a184d;
+  transform-origin: top center;
+}
+.archive-turning-cover {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  inset: -.3rem -.28rem auto;
+  height: clamp(6.5rem, 12vw, 11rem);
+  transform-origin: center top;
+  backface-visibility: hidden;
+  border-radius: .1rem .1rem .3rem .35rem;
+  border-bottom: 1px solid #796440;
+  box-shadow: 0 6px 12px #33271459;
+}
+.archive-turning-cover::before {
+  content: "";
+  position: absolute;
+  inset: .25rem .55rem auto;
+  height: .3rem;
+  border-block: 1px solid #83704e77;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .archive-folder { transition: translate 150ms ease-out; }
+  .archive-folder:hover { translate: 0 -2px; }
+  .archive-folder:active { translate: 0 1px; }
+}
+@media (max-width: 760px) {
+  .archive-index-row { --ear-width: 11.6rem; --ear-left: min(var(--tab-offset), calc(100% - var(--ear-width) - 3rem)); }
+  .archive-tally { right: .5rem; font-size: .64rem; gap: .35rem; }
+  .archive-folder { height: 3.3rem; }
+  .archive-tally { bottom: -.05rem; }
+}
+@media (max-width: 480px) {
+  .scout-page { padding-block-start: 5.7rem; }
+  .scout-container { width: calc(100% - 1.25rem); }
+  .scout-intro { padding-inline: .35rem; gap: .8rem; }
+  .scout-intro h1 { font-size: clamp(2.8rem, 10.5vw, 3.75rem); }
+  .archive-index-row { --ear-width: 10.2rem; --ear-left: min(var(--tab-offset), calc(100% - var(--ear-width) - 1.8rem)); }
+  .archive-tab-label { padding-inline: .45rem; }
+  .archive-pocket { padding: 1.1rem .54rem 1.2rem; }
+  .archive-papers { padding: .45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-turning-cover { display: none; }
+}

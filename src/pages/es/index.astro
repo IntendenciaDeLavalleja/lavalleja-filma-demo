@@ -1,0 +1,17 @@
+---
+import MainLayout from "../../layouts/mainLayout.astro";
+import BigHome from "../../components/Home/BigHome";
+import SmallHome from "../../components/Home/SmallHome";
+import { dictionaries } from "../../lib/i18n";
+const locale = "es";
+const { title, description } = dictionaries[locale].meta;
+---
+
+<MainLayout title={title} description={description} image={new URL("/locaciones/cerros-de-lavalleja/pagina_02_foto_01.webp", Astro.site ?? Astro.url).href}>
+  <div class="hidden lg:block">
+    <BigHome client:media="(min-width: 1024px)" locale={locale} />
+  </div>
+  <div class="lg:hidden">
+    <SmallHome client:media="(max-width: 1023.98px)" locale={locale} />
+  </div>
+</MainLayout>

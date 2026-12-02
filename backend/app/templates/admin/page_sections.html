@@ -1,0 +1,87 @@
+{% extends "admin/base.html" %}
+{% block title %}Secciones de Página — Lavalleja Filma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Secciones de Página</h1>
+      <p class="text-slate-500 text-sm mt-1">Gestiona las secciones dentro de cada página.</p>
+    </div>
+    <a href="{{ url_for('admin.page_section_new') }}"
+       class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+      + Nueva sección
+    </a>
+  </div>
+
+  <form method="GET" class="flex gap-2 items-center">
+    <select name="page_id" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+      <option value="">Todas las páginas</option>
+      {% for p in pages %}
+      <option value="{{ p.id }}" {% if p.id == page_filter %}selected{% endif %}>{{ p.slug }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
+      Filtrar
+    </button>
+  </form>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Página</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Section Key</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Título (ES)</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Orden</th>
+            <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Estado</th>
+            <th class="text-right px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for section in items %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-3.5 font-mono text-xs text-slate-700">{{ section.page.slug if section.page else '—' }}</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-slate-700">{{ section.section_key }}</td>
+            <td class="px-6 py-3.5 text-slate-800">
+              {% set tr_es = section.translation_for('es') %}
+              {{ tr_es.title if tr_es else '—' }}
+            </td>
+            <td class="px-6 py-3.5 text-slate-600">{{ section.order }}</td>
+            <td class="px-6 py-3.5">
+              {% if section.is_active %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">activa</span>
+              {% else %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">inactiva</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3.5 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="{{ url_for('admin.page_section_edit', section_id=section.id) }}"
+                   class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">Editar</a>
+                <form method="POST" action="{{ url_for('admin.page_section_toggle_active', section_id=section.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-slate-600 hover:text-slate-800 font-semibold">
+                    {{ 'Desactivar' if section.is_active else 'Activar' }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.page_section_delete', section_id=section.id) }}" class="inline"
+                      onsubmit="return confirm('¿Eliminar esta sección?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-semibold">Eliminar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="px-6 py-10 text-center text-slate-400">Sin secciones registradas</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

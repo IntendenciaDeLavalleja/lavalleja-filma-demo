@@ -1,0 +1,25 @@
+# Desarrollo local. Copiar este archivo a backend/.env.
+FLASK_ENV=development
+FLASK_DEBUG=1
+SECRET_KEY=
+DATABASE_URI=sqlite:///lavalleja_filma.db
+FRONTEND_URL=http://localhost:4321
+
+# SMTP
+MAIL_SERVER=
+MAIL_PORT=587
+MAIL_USE_TLS=true
+MAIL_USE_SSL=false
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_DEFAULT_SENDER=
+FILMA_NOTIFICATIONS_EMAIL=
+
+# Almacenamiento de archivos del panel
+MINIO_ENDPOINT=
+MINIO_ACCESS_KEY=
+MINIO_SECRET_KEY=
+MINIO_SECURE=true
+MINIO_BUCKET_NAME=lavalleja-filma-uploads
+MINIO_PUBLIC_URL=
+MINIO_REGION=
