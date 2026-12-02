@@ -1,4 +1,4 @@
-import type { Locale } from "../../lib/i18n";
+import { localizedRoutes, pathFor, type Locale } from "../../lib/i18n";
 import { useSiteContent } from "../../lib/siteContent";
 import PermitPreForm from "../Permits/PermitPreForm";
 
@@ -6,20 +6,8 @@ interface Props {
   locale: Locale;
 }
 
-function filmingHref(locale: Locale): string {
-  if (locale === "en") return "/en/filming-in-lavalleja";
-  if (locale === "pt") return "/pt/filmar-em-lavalleja";
-  return "/es/filmar-en-lavalleja";
-}
-
 export default function PermitsPage({ locale }: Props) {
-  const site = useSiteContent(locale);
-
-  if (!site.content) {
-    return <main className="pt-24 pb-24 lg:pt-32 lg:pb-32" />;
-  }
-
-  const { dictionary } = site.content;
+  const { content: { dictionary } } = useSiteContent(locale);
 
   return (
     <main className="pt-24 pb-24 lg:pt-32 lg:pb-32">
@@ -66,7 +54,7 @@ export default function PermitsPage({ locale }: Props) {
                 </li>
               ))}
             </ul>
-            <a href={filmingHref(locale)} className="lf-btn lf-btn-ghost mt-5 w-full justify-center">
+            <a href={pathFor(locale, localizedRoutes[locale].filming)} className="lf-btn lf-btn-ghost mt-5 w-full justify-center">
               {dictionary.filming.title}
               <span aria-hidden="true">→</span>
             </a>

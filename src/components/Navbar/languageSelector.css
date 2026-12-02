@@ -30,6 +30,10 @@
 .language-selector select:hover { border-color: var(--language-accent); }
 .language-selector select:focus-visible { outline: 2px solid var(--language-accent); outline-offset: 3px; }
 
+@media (max-width: 360px) {
+  .language-selector select { width: 7.6rem; padding-right: 1.4rem; }
+}
+
 @supports (appearance: base-select) and selector(::picker(select)) {
   .language-selector select, .language-selector select::picker(select) { appearance: base-select; }
   .language-selector select::picker-icon { display: none; }

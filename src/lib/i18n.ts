@@ -12,6 +12,9 @@ export const localizedRoutes = {
   pt: { home: "", locations: "locacoes", services: "servicos", permits: "permissoes", filming: "filmar-em-lavalleja", contact: "contato", application: "solicitacao" },
 } as const;
 
+export const publicRoutes = ["home", "locations", "services", "permits", "filming", "contact"] as const;
+export type RouteKey = keyof (typeof localizedRoutes)["es"];
+
 export const dictionaries: Record<Locale, typeof es> = {
   es,
   en,
@@ -33,9 +36,14 @@ export function getDictionary(locale: Locale): typeof es {
 }
 
 export function pathFor(locale: Locale, path: string): string {
-  const clean = path.startsWith("/") ? path.slice(1) : path;
-  if (!clean) return `/${locale}/`;
-  return `/${locale}/${clean}`;
+  const slug = path.replace(/^\/+|\/+$/g, "");
+  return slug ? `/${locale}/${slug}/` : `/${locale}/`;
+}
+
+export function routeForPath(locale: Locale, pathname: string): RouteKey | undefined {
+  const slug = pathname.split("/").filter(Boolean)[1] ?? "";
+  const routes = localizedRoutes[locale];
+  return (Object.keys(routes) as RouteKey[]).find((key) => routes[key] === slug);
 }
 
 export function switchLocalePath(
@@ -45,8 +53,7 @@ export function switchLocalePath(
 ): string {
   const url = new URL(currentPath, "https://lavalleja.invalid");
   const slug = url.pathname.split("/").filter(Boolean)[1] ?? "";
-  const source = localizedRoutes[currentLocale];
-  const key = (Object.keys(source) as Array<keyof typeof source>).find((key) => source[key] === slug);
+  const key = routeForPath(currentLocale, url.pathname);
   const translatedSlug = key ? localizedRoutes[target][key] : slug;
-  return `/${target}/${translatedSlug ? translatedSlug + "/" : ""}${url.search}${url.hash}`;
+  return `${pathFor(target, translatedSlug)}${url.search}${url.hash}`;
 }

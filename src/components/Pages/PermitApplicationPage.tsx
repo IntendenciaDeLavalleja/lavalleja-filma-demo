@@ -7,16 +7,12 @@ interface Props {
 }
 
 export default function PermitApplicationPage({ locale }: Props) {
-  const site = useSiteContent(locale);
-
-  if (!site.content) {
-    return <main className="pt-24 pb-24 lg:pt-32 lg:pb-32" />;
-  }
+  const { content: { dictionary } } = useSiteContent(locale);
 
   return (
     <main className="pt-24 pb-24 lg:pt-32 lg:pb-32">
       <section className="mx-auto max-w-375 px-5 lg:px-12">
-        <PermitApplicationEntry locale={locale} dictionary={site.content.dictionary} />
+        <PermitApplicationEntry locale={locale} dictionary={dictionary} />
       </section>
     </main>
   );

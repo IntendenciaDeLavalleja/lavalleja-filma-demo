@@ -7,13 +7,7 @@ interface Props {
 }
 
 export default function ContactPage({ locale }: Props) {
-  const site = useSiteContent(locale);
-
-  if (!site.content) {
-    return <main className="pt-24 pb-24 lg:pt-32 lg:pb-32" />;
-  }
-
-  const { dictionary, settings } = site.content;
+  const { content: { dictionary, settings } } = useSiteContent(locale);
 
   return (
     <main className="pt-24 pb-24 lg:pt-32 lg:pb-32">
@@ -45,12 +39,14 @@ export default function ContactPage({ locale }: Props) {
               {dictionary.home.panels.contact.subtitle}
             </p>
             <ul className="mt-5 space-y-2 text-sm text-base-content/75">
-              <li>{settings.contact_address}</li>
-              <li>
-                <a className="hover:text-primary" href={`mailto:${settings.contact_email ?? ""}`}>
-                  {settings.contact_email}
-                </a>
-              </li>
+              {settings.contact_address && <li>{settings.contact_address}</li>}
+              {settings.contact_email && (
+                <li>
+                  <a className="hover:text-primary" href={`mailto:${settings.contact_email}`}>
+                    {settings.contact_email}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </aside>

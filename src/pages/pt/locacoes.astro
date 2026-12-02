@@ -10,5 +10,5 @@ const copy = catalogCopy[locale];
 ---
 
 <MainLayout title={`${copy.title} · Lavalleja Filma`} description={copy.intro} image={new URL(locationPhotos["cerros-de-lavalleja"][0], Astro.site ?? Astro.url).href}>
-  <LocationsPage client:load locale={locale} />
+  <LocationsPage client:idle={{ timeout: 750 }} locale={locale} />
 </MainLayout>

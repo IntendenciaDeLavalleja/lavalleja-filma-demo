@@ -194,10 +194,10 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
   if (status === "invalid") {
     const backHref =
       locale === "es"
-        ? "/es/permisos"
+        ? "/es/permisos/"
         : locale === "en"
-        ? "/en/permits"
-        : "/pt/permissoes";
+        ? "/en/permits/"
+        : "/pt/permissoes/";
     return (
       <div className="lf-card rounded-2xl p-8 text-center">
         <p className="lf-mono text-[0.65rem] uppercase tracking-[0.32em] text-error">

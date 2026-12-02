@@ -33,7 +33,7 @@ import secrets
 import string
 from datetime import datetime, timezone
 
-from flask import request
+from flask import jsonify, request
 from sqlalchemy import or_
 
 from . import api_bp
@@ -105,13 +105,7 @@ def public_home():
 
 @api_bp.route("/public/site-bundle", methods=["GET"], strict_slashes=False)
 def public_site_bundle():
-    """
-    Returns the frontend content bundle for a locale in a single request.
-
-    This is the public source of truth for site copy that used to live in the
-    Astro dictionaries. The frontend can hydrate navigation, metadata, footer
-    blocks, and content pages from this payload without shipping hardcoded copy.
-    """
+    """Return the editable copy that updates the initial HTML for this locale."""
     lang = _resolve_lang()
     page_slugs = ("home", "filming", "contact", "permits")
     pages = (
@@ -127,7 +121,7 @@ def public_site_bundle():
         .all()
     )
 
-    return _ok({
+    response = jsonify({
         "language": lang,
         "pages": {
             page.slug: {
@@ -138,6 +132,9 @@ def public_site_bundle():
         },
         "settings": [setting.to_dict(lang) for setting in settings],
     })
+    response.cache_control.private = True
+    response.cache_control.max_age = 30
+    return response
 
 
 # ─── pages ────────────────────────────────────────────────────────────────

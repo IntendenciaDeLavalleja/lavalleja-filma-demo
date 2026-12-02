@@ -7,13 +7,7 @@ interface Props {
 }
 
 export default function ServicesPage({ locale }: Props) {
-  const site = useSiteContent(locale);
-
-  if (!site.content) {
-    return <main className="pt-24 pb-24 lg:pt-32 lg:pb-32" />;
-  }
-
-  const { dictionary } = site.content;
+  const { content: { dictionary } } = useSiteContent(locale);
 
   return (
     <main className="pt-24 pb-24 lg:pt-32 lg:pb-32">

@@ -54,4 +54,10 @@ npm run dev
 
 Astro escucha en `http://localhost:4321` y deriva la API al puerto `5000`. Para el backend, seguí el [arranque con Python 3.11 y Flask](backend/README.md#setup).
 
-Las fotos publicadas están organizadas por lugar en `public/locaciones/`. Cada foto tiene un WebP de 1920 × 1080 y una copia liviana en `preview/`. Los textos y pies de foto en español, inglés y portugués están en `src/data/`.
+Las fotos publicadas están organizadas por lugar en `public/locaciones/`. Cada foto tiene un WebP de 1920 × 1080 y una copia liviana en `preview/`. Las portadas que se muestran en la grilla y en el rollo también tienen una miniatura WebP de 640 × 360 en `thumb/`, con el mismo nombre. Los textos y pies de foto en español, inglés y portugués están en `src/data/`.
+
+## Indexación y rendimiento
+
+Usá el dominio HTTPS definitivo en `SITE_URL` al compilar. Con ese origen, Astro genera URLs canónicas, variantes por idioma y `/sitemap.xml`. El archivo `/robots.txt` anuncia el sitemap. Las páginas de solicitud con código quedan fuera del índice. Después de publicar, podés enviar `/sitemap.xml` desde Google Search Console.
+
+Para repetir la auditoría, ejecutá Lighthouse en una compilación de producción detrás de Nginx. Usá el mismo perfil móvil y la misma URL para comparar la portada, el catálogo de locaciones y la guía de rodaje.

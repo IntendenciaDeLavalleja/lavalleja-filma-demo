@@ -83,7 +83,7 @@ export interface HomePanelData {
 }
 
 const DEFAULT_PANEL_KEYS = ["lavalleja", "locations", "services", "permits", "contact"] as const;
-const DEFAULT_PANEL_IMAGE = "/favicon.svg";
+const DEFAULT_PANEL_IMAGE = "/marca/lavalleja-filma.png";
 
 export function apiSectionToPanel(
   section: ApiPageSection

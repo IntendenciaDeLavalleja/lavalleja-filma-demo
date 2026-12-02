@@ -1,0 +1,48 @@
+---
+import MainLayout from "../../layouts/mainLayout.astro";
+import BigHome from "./BigHome";
+import SmallHome from "./SmallHome";
+import type { Locale } from "../../lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<MainLayout>
+  <div class="hidden lg:block">
+    <BigHome client:media="(min-width: 1024px)" locale={locale} />
+  </div>
+  <div class="lg:hidden">
+    <SmallHome locale={locale} />
+  </div>
+</MainLayout>
+
+<script>
+  const mobile = matchMedia("(max-width: 1023.98px)");
+
+  function updateFilmRoll() {
+    if (!mobile.matches) return;
+    mobile.removeEventListener("change", updateFilmRoll);
+    const refresh = () => {
+      import("./mobileRoll").then(({ refreshMobileRoll }) => refreshMobileRoll()).catch(() => {
+        // The initial HTML stays available if the content feed cannot be reached.
+      });
+    };
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(refresh, { timeout: 1500 });
+    } else {
+      setTimeout(refresh, 0);
+    }
+  }
+
+  function afterLoad() {
+    mobile.addEventListener("change", updateFilmRoll);
+    updateFilmRoll();
+  }
+
+  if (document.readyState === "complete") afterLoad();
+  else window.addEventListener("load", afterLoad, { once: true });
+</script>

@@ -270,10 +270,16 @@ export function fetchHome(lang: string): Promise<HomeResponse> {
   return jsonFetch<HomeResponse>(withLang(apiUrl("/api/public/home"), lang));
 }
 
+const pendingSiteBundles = new Map<string, Promise<SiteBundleResponse>>();
+
 export function fetchSiteBundle(lang: string): Promise<SiteBundleResponse> {
-  return jsonFetch<SiteBundleResponse>(
+  const pending = pendingSiteBundles.get(lang);
+  if (pending) return pending;
+  const response = jsonFetch<SiteBundleResponse>(
     withLang(apiUrl("/api/public/site-bundle"), lang)
-  );
+  ).finally(() => pendingSiteBundles.delete(lang));
+  pendingSiteBundles.set(lang, response);
+  return response;
 }
 
 export function fetchPage(slug: string, lang: string): Promise<PageResponse> {

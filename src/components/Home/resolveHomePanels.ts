@@ -1,16 +1,13 @@
-import { homePanels, type HomePanelKey } from "../../data/homePanels";
+import { homePanels } from "../../data/homePanels";
 import { locationPhotos } from "../../data/locationPhotos";
-import { dictionaries, type Locale } from "../../lib/i18n";
-import { useSiteContent } from "../../lib/siteContent";
+import type { Dictionary } from "../../i18n/es";
+import type { ApiPage } from "../../lib/api";
 
 const curatedImages = new Set(Object.values(locationPhotos).flat());
-type PanelCopy = { eyebrow: string; title: string; subtitle: string };
 
-export function useHomePanels(locale: Locale) {
-  const { content } = useSiteContent(locale);
-  const dictionary = content?.dictionary ?? dictionaries[locale];
-  const panelContent: Record<HomePanelKey, PanelCopy> = { ...dictionaries[locale].home.panels };
-  const sections = content?.pages.home?.sections ?? [];
+export function resolveHomePanels(dictionary: Dictionary, page?: ApiPage) {
+  const panelContent = { ...dictionary.home.panels };
+  const sections = page?.sections ?? [];
   const configured = sections.flatMap((section) => {
     const panel = homePanels.find((entry) => entry.key === section.section_key);
     if (!panel) return [];

@@ -39,10 +39,10 @@ export default function PermitApplicationEntry({ locale, dictionary }: Props) {
         <a
           href={
             locale === "es"
-              ? "/es/permisos"
+              ? "/es/permisos/"
               : locale === "en"
-              ? "/en/permits"
-              : "/pt/permissoes"
+              ? "/en/permits/"
+              : "/pt/permissoes/"
           }
           className="lf-btn lf-btn-primary mt-6"
         >

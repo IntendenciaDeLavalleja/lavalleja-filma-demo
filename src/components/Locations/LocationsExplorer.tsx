@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { locationPhotos, locationPhotoPreview } from "../../data/locationPhotos";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { locationPhotos, locationPhotoPreview, locationPhotoSrcSet } from "../../data/locationPhotos";
 import { locationStories } from "../../data/locationStories";
-import type { Locale } from "../../lib/i18n";
+import { dictionaries, type Locale } from "../../lib/i18n";
 import { catalogCopy } from "./catalogCopy";
-import LocationDossier from "./LocationDossier";
 import ArchiveDrawer from "./ArchiveDrawer";
+
+const LocationDossier = lazy(() => import("./LocationDossier"));
 
 const featured = ["cerros-de-lavalleja", "teatro-lavalleja", "villa-serrana", "isla-de-ombues"];
 const locations = [...new Set([...featured, ...Object.keys(locationPhotos)])]
@@ -47,8 +48,6 @@ export default function LocationsExplorer({ locale }: { locale: Locale }) {
     function followHistory(event: PopStateEvent) {
       if (window.location.pathname !== catalogPath) return;
       if (event.state?.locationCatalogKey !== historyGroup.current) return;
-      // The catalog owns these two same-document entries. Astro handles all other navigation.
-      event.stopImmediatePropagation();
       restoreEntry();
     }
 
@@ -58,7 +57,7 @@ export default function LocationsExplorer({ locale }: { locale: Locale }) {
 
   useLayoutEffect(() => {
     if (!returnPoint) return;
-    // Restore after the filtered grid has rendered, including after a client-router page swap.
+    // Restore after the filtered grid has rendered.
     const frame = requestAnimationFrame(() => {
       if (Number.isFinite(returnPoint.scroll)) {
         window.scrollTo({ top: returnPoint.scroll, behavior: "instant" });
@@ -128,8 +127,9 @@ export default function LocationsExplorer({ locale }: { locale: Locale }) {
                   <div className="scout-image">
                     <img
                       src={locationPhotoPreview(cover)}
-                      srcSet={`${locationPhotoPreview(cover)} 768w, ${cover} 1920w`}
-                      sizes="(min-width: 1440px) 400px, (min-width: 1100px) 29vw, (min-width: 760px) 42vw, 88vw"
+                      srcSet={locationPhotoSrcSet(cover)}
+                      sizes={index < 2 ? "(min-width: 1100px) 44vw, (min-width: 640px) 42vw, 78vw"
+                        : "(min-width: 1440px) 400px, (min-width: 1100px) 29vw, (min-width: 640px) 42vw, 78vw"}
                       alt="" width={1920} height={1080}
                       loading={index === 0 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : undefined}
@@ -151,15 +151,17 @@ export default function LocationsExplorer({ locale }: { locale: Locale }) {
         </ul>
       </ArchiveDrawer>
       {selected && (
-        <LocationDossier
-          key={selected}
-          slug={selected}
-          locale={locale}
-          photos={locationPhotos[selected]}
-          story={locationStories[selected][locale]}
-          copy={copy}
-          onDismiss={closeLocation}
-        />
+        <Suspense fallback={<p role="status" className="fixed right-4 bottom-4 z-50 rounded-lg bg-base-200 p-3">{dictionaries[locale].common.loading}</p>}>
+          <LocationDossier
+            key={selected}
+            slug={selected}
+            locale={locale}
+            photos={locationPhotos[selected]}
+            story={locationStories[selected][locale]}
+            copy={copy}
+            onDismiss={closeLocation}
+          />
+        </Suspense>
       )}
     </>
   );

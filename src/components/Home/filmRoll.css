@@ -34,6 +34,7 @@
 .film-roll::after { right: 0; }
 .film-frame + .film-frame { border-top: 1px solid #514231; }
 .film-link { display: block; color: inherit; text-decoration: none; }
+.film-link > picture { display: block; }
 .film-link:focus-visible { outline: 2px solid var(--film-mark); outline-offset: 3px; }
 .film-edge {
   display: flex;
@@ -55,5 +56,5 @@
 .film-caption :is(h1,h2) { margin-top: .35rem; font-size: clamp(2rem, 1.2rem + 3.4vw, 3.3rem); line-height: 1.02; text-wrap: balance; }
 .film-description { margin-top: .55rem; color: #ded6c9; font-size: .925rem; line-height: 1.5; max-width: 58ch; text-wrap: pretty; }
 .film-action { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; margin-top: .25rem; font-size: .9rem; font-weight: 650; }
-.film-action span { color: var(--film-mark); font-size: 1.18em; }
+.film-action [aria-hidden] { color: var(--film-mark); font-size: 1.18em; }
 .film-link:is(:hover, :focus-visible) .film-action { text-decoration: underline; text-underline-offset: .24em; }

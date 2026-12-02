@@ -114,6 +114,10 @@
   .scout-intro { padding-bottom: 1.5rem; }
   .scout-intro h1 { font-size: clamp(3.5rem, 13vw, 5rem); }
   .scout-grid { grid-template-columns: minmax(0, 1fr); }
+  .scout-grid > li:nth-child(n+3) {
+    content-visibility: auto;
+    contain-intrinsic-height: auto calc(44vw + 9rem);
+  }
   .scout-dialog { width: 100%; margin: 0; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; border: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
   .scout-viewer-header { padding-top: max(.8rem, env(safe-area-inset-top)); }
   .scout-viewer-media { padding: 0 0 .8rem; }

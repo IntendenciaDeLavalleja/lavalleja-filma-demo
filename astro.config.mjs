@@ -6,6 +6,11 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   output: "static",
   site: process.env.SITE_URL?.trim() || undefined,
+  trailingSlash: "always",
+  prefetch: {
+    prefetchAll: false,
+    defaultStrategy: "hover",
+  },
   devToolbar: {
     enabled: false,
   },
