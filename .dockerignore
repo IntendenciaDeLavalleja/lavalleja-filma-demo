@@ -10,3 +10,4 @@
 !public/**
 !deploy/
 !deploy/nginx.conf
+!deploy/nginx.demo.conf

@@ -17,10 +17,11 @@ export interface AsyncState<T> {
 
 export function useAsync<T>(
   fetcher: () => Promise<T>,
-  deps: ReadonlyArray<unknown> = []
+  deps: ReadonlyArray<unknown> = [],
+  enabled = true,
 ): AsyncState<T> {
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(enabled);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
@@ -29,6 +30,8 @@ export function useAsync<T>(
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
+
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -50,7 +53,7 @@ export function useAsync<T>(
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick]);
+  }, [...deps, tick, enabled]);
 
-  return { data, loading, error, refetch };
+  return enabled ? { data, loading, error, refetch } : { data: null, loading: false, error: null, refetch };
 }

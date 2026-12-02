@@ -2,9 +2,38 @@
 
 Sitio trilingüe de la Film Commission del departamento de Lavalleja. Astro sirve la portada y el catálogo. Flask gestiona el contenido editable, los servicios, las consultas, las solicitudes de rodaje y el panel administrativo.
 
-## Despliegue en Coolify
+## Demo estática en Coolify
 
-El archivo `compose.yaml` levanta el sitio y la API bajo un mismo dominio. Nginx sirve la web y deriva `/api`, `/auth` y `/admin` a Flask. MariaDB guarda los datos en el volumen `database`.
+Conectá el repositorio `IntendenciaDeLavalleja/lavalleja-filma-demo` y configurá la aplicación con estos valores. [Configuración de Dockerfile en Coolify](https://coolify.io/docs/applications/builds/dockerfile)
+
+| Ajuste | Valor |
+| --- | --- |
+| Rama | `main` |
+| Build Pack | `Dockerfile` |
+| Base Directory | `/` |
+| Dockerfile Location | `/Dockerfile` |
+| Etapa de compilación | Predeterminada, con el selector de etapa vacío |
+| Dominio | `https://demo.filma.lavalleja.uy` |
+| Puerto interno (Ports Exposes) | `80` |
+
+En **Healthcheck**, usá HTTP, método `GET`, puerto `80` y ruta `/health`. El resultado esperado es `200`. Guardá los cambios y seleccioná **Redeploy**. [Health checks de Coolify](https://coolify.io/docs/applications/configuration/health-checks)
+
+La demo no requiere variables de entorno ni secretos. El argumento de compilación `SITE_URL` es opcional y usa `https://demo.filma.lavalleja.uy` por defecto para las URLs canónicas y el sitemap. Nginx sirve Astro y responde a `/health` en el mismo contenedor.
+
+La portada y las locaciones usan el contenido del repositorio. Servicios muestra fichas de ejemplo. Los formularios se pueden recorrer y avisan que los datos ingresados no se envían.
+
+### Prueba local de la demo
+
+```bash
+docker build -t lavalleja-filma-demo .
+docker run --rm -p 127.0.0.1:8080:80 lavalleja-filma-demo
+```
+
+En otra terminal, consultá `http://localhost:8080/health` y abrí `http://localhost:8080/es/`. Podés comprobar el catálogo en `/es/locaciones/` y abrir cualquiera de sus fichas.
+
+## Despliegue completo con Docker Compose
+
+El archivo `compose.yaml` selecciona la etapa `full-stack` y levanta el sitio y la API bajo un mismo dominio. Nginx sirve la web y deriva `/api`, `/auth` y `/admin` a Flask. MariaDB guarda los datos en el volumen `database`.
 
 1. Creá una aplicación desde [el repositorio](https://github.com/IntendenciaDeLavalleja/lavalleja-filma-demo), rama `main`. Si usás un repositorio privado con clave de despliegue, elegí **Private Repository (with deploy key)** y pegá `git@github.com:IntendenciaDeLavalleja/lavalleja-filma-demo.git`. Usá una [clave de solo lectura de Coolify](https://coolify.io/docs/applications/sources/deploy-keys).
 2. Elegí **Docker Compose**. Usá `/` como directorio base y `/compose.yaml` como ubicación del archivo.
@@ -33,7 +62,7 @@ flask --app app:create_app create-admin "Nombre Apellido" admin@ejemplo.uy --sup
 
 Ingresá en `/admin/login` con el correo y la contraseña elegidos. El código del segundo factor llega por SMTP. Para respaldar las solicitudes, mensajes, usuarios y contenido editorial, incluí el volumen de MariaDB en la estrategia de copias del despliegue.
 
-## Prueba local con contenedores
+## Prueba local del despliegue completo
 
 Copiá `.env.example` a `.env.compose` y completá las tres claves del ejemplo. El archivo adicional publica la web solo en `localhost:8091`.
 
@@ -58,6 +87,6 @@ Las fotos publicadas están organizadas por lugar en `public/locaciones/`. Cada 
 
 ## Indexación y rendimiento
 
-Usá el dominio HTTPS definitivo en `SITE_URL` al compilar. Con ese origen, Astro genera URLs canónicas, variantes por idioma y `/sitemap.xml`. El archivo `/robots.txt` anuncia el sitemap. Las páginas de solicitud con código quedan fuera del índice. Después de publicar, podés enviar `/sitemap.xml` desde Google Search Console.
+Astro usa el origen público de `SITE_URL` al compilar para generar URLs canónicas, variantes por idioma y `/sitemap.xml`. El archivo `/robots.txt` anuncia el sitemap. Las páginas de solicitud con código quedan fuera del índice. Después de publicar, podés enviar `/sitemap.xml` desde Google Search Console.
 
 Para repetir la auditoría, ejecutá Lighthouse en una compilación de producción detrás de Nginx. Usá el mismo perfil móvil y la misma URL para comparar la portada, el catálogo de locaciones y la guía de rodaje.

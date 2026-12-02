@@ -1,3 +1,5 @@
+import { isStaticDemo } from "./deployment";
+
 const runtimeApiBase = typeof window !== "undefined"
   ? (window as unknown as { __LAVALLEJA_API_BASE__?: string }).__LAVALLEJA_API_BASE__
   : undefined;
@@ -176,6 +178,8 @@ export interface ApiSetting {
 }
 
 async function jsonFetch<T>(input: string, init?: RequestInit): Promise<T> {
+  if (isStaticDemo) throw new Error("The static demo has no API.");
+
   const response = await fetch(input, {
     ...init,
     headers: {

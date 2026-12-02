@@ -21,6 +21,8 @@ const { locale } = Astro.props;
 </MainLayout>
 
 <script>
+  import { isStaticDemo } from "../../lib/deployment";
+
   const mobile = matchMedia("(max-width: 1023.98px)");
   const scheduledRolls = new WeakSet<HTMLOListElement>();
 
@@ -42,8 +44,10 @@ const { locale } = Astro.props;
     }
   }
 
-  document.addEventListener("astro:page-load", updateFilmRoll);
-  mobile.addEventListener("change", updateFilmRoll);
-  if (document.readyState === "complete") updateFilmRoll();
-  else window.addEventListener("load", updateFilmRoll, { once: true });
+  if (!isStaticDemo) {
+    document.addEventListener("astro:page-load", updateFilmRoll);
+    mobile.addEventListener("change", updateFilmRoll);
+    if (document.readyState === "complete") updateFilmRoll();
+    else window.addEventListener("load", updateFilmRoll, { once: true });
+  }
 </script>

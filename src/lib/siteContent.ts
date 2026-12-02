@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { Dictionary } from "../i18n/es";
 import { dictionaries, type Locale } from "./i18n";
 import { fetchSiteBundle, type ApiPage, type ApiSetting, type SiteBundleResponse } from "./api";
+import { isStaticDemo } from "./deployment";
 import { useAsync } from "./useAsync";
 
 const initialSettings = {
@@ -108,7 +109,7 @@ export function buildContent(bundle: SiteBundleResponse, fallback: Dictionary): 
 }
 
 export function useSiteContent(locale: Locale) {
-  const state = useAsync<SiteBundleResponse>(() => fetchSiteBundle(locale), [locale]);
+  const state = useAsync<SiteBundleResponse>(() => fetchSiteBundle(locale), [locale], !isStaticDemo);
   const content = useMemo<SiteContent>(() => {
     const fallback = dictionaries[locale];
     return state.data?.language === locale

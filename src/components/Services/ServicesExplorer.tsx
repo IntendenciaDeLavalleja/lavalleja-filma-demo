@@ -8,8 +8,9 @@ import {
   type ApiService,
 } from "../../lib/api";
 import { useAsync } from "../../lib/useAsync";
+import { demoCopy, isStaticDemo } from "../../lib/deployment";
 import { apiServiceToItem, type AnyLocale } from "../../lib/contentAdapters";
-import type { LocalService, ServiceCategory } from "../../data/localServices";
+import { localServices, type LocalService, type ServiceCategory } from "../../data/localServices";
 
 interface Props {
   locale: AnyLocale;
@@ -39,14 +40,17 @@ export default function ServicesExplorer({ locale, dictionary }: Props) {
 
   const apiServices = useAsync<ApiService[]>(
     () => fetchServices(locale).then((r) => r.items ?? []),
-    [locale]
+    [locale],
+    !isStaticDemo,
   );
   const apiCategories = useAsync<ApiCategory[]>(
     () => fetchServiceCategories(locale).then((r) => r.categories ?? []),
-    [locale]
+    [locale],
+    !isStaticDemo,
   );
 
   const items: LocalService[] = useMemo(() => {
+    if (isStaticDemo) return localServices;
     if (apiServices.data && apiServices.data.length > 0) {
       return apiServices.data.map((svc) =>
         apiServiceToItem(svc, apiCategories.data ?? [])
@@ -82,8 +86,17 @@ export default function ServicesExplorer({ locale, dictionary }: Props) {
     return categoryKeys;
   }, [apiCategories.data, items]);
 
+  const categoryLabel = (key: ServiceCategory) => isStaticDemo
+    ? dictionary.services.categories[key]
+    : apiCategories.data?.find((item) => item.slug === key)?.name ?? key;
+
   return (
     <div>
+      {isStaticDemo && (
+        <p className="mb-6 rounded-lg border border-primary/35 bg-primary/10 px-4 py-3 text-sm text-base-content">
+          {demoCopy[locale].serviceExamples}
+        </p>
+      )}
       <div className="space-y-4">
         <div>
           <p className="lf-mono text-[0.6rem] uppercase tracking-[0.25em] text-base-content/50">
@@ -100,7 +113,7 @@ export default function ServicesExplorer({ locale, dictionary }: Props) {
                 key={key}
                 active={category === key}
                 onClick={() => setCategory(key)}
-                label={apiCategories.data?.find((item) => item.slug === key)?.name ?? key}
+                label={categoryLabel(key)}
               />
             ))}
           </div>
@@ -143,10 +156,7 @@ export default function ServicesExplorer({ locale, dictionary }: Props) {
             service={service}
             dictionary={dictionary}
             locale={locale}
-            categoryLabel={
-              apiCategories.data?.find((item) => item.slug === service.category)?.name
-              ?? service.category
-            }
+            categoryLabel={categoryLabel(service.category)}
           />
         ))}
       </div>
@@ -171,7 +181,7 @@ function ServiceCard({
 }) {
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
+      initial={isStaticDemo ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4 }}
@@ -184,16 +194,18 @@ function ServiceCard({
             {categoryLabel} · {service.locality}
           </p>
         </div>
-        <span
-          className={
-            "lf-chip " +
-            (service.verified
-              ? "border-success/50 bg-success/10 text-success-content/90"
-              : "border-warning/50 bg-warning/10 text-warning-content/90")
-          }
-        >
-          {service.verified ? dictionary.services.verified : dictionary.services.pending}
-        </span>
+        {!isStaticDemo && (
+          <span
+            className={
+              "lf-chip " +
+              (service.verified
+                ? "border-success/50 bg-success/10 text-success-content/90"
+                : "border-warning/50 bg-warning/10 text-warning-content/90")
+            }
+          >
+            {service.verified ? dictionary.services.verified : dictionary.services.pending}
+          </span>
+        )}
       </div>
 
       <p className="text-sm text-base-content/80">
@@ -208,43 +220,37 @@ function ServiceCard({
         ))}
       </div>
 
-      <div className="space-y-1 border-t border-white/5 pt-4 text-xs text-base-content/70">
-        <p>
-          <span className="text-base-content/45">{dictionary.contact.fields.name}:</span>{" "}
-          {service.contact}
-        </p>
-        {service.phone && (
+      {!isStaticDemo && (
+        <div className="space-y-1 border-t border-white/5 pt-4 text-xs text-base-content/70">
           <p>
-            <span className="text-base-content/45">Tel:</span> {service.phone}
+            <span className="text-base-content/45">{dictionary.contact.fields.name}:</span>{" "}
+            {service.contact}
           </p>
-        )}
-        {service.email && (
-          <p>
-            <span className="text-base-content/45">Email:</span>{" "}
-            <a
-              href={`mailto:${service.email}`}
-              className="text-primary hover:underline"
-            >
-              {service.email}
-            </a>
-          </p>
-        )}
-        {service.website && (
-          <p>
-            <span className="text-base-content/45">Web:</span>{" "}
-            <a
-              href={service.website}
-              target="_blank"
-              rel="noreferrer"
-              className="text-primary hover:underline"
-            >
-              {service.website}
-            </a>
-          </p>
-        )}
-      </div>
+          {service.phone && (
+            <p>
+              <span className="text-base-content/45">Tel:</span> {service.phone}
+            </p>
+          )}
+          {service.email && (
+            <p>
+              <span className="text-base-content/45">Email:</span>{" "}
+              <a href={`mailto:${service.email}`} className="text-primary hover:underline">
+                {service.email}
+              </a>
+            </p>
+          )}
+          {service.website && (
+            <p>
+              <span className="text-base-content/45">Web:</span>{" "}
+              <a href={service.website} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                {service.website}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
 
-      {service.email && (
+      {!isStaticDemo && service.email && (
         <a
           href={`mailto:${service.email}`}
           className="lf-btn lf-btn-ghost mt-2 w-full justify-center"

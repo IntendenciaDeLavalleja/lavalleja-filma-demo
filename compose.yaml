@@ -2,6 +2,7 @@ services:
   web:
     build:
       context: .
+      target: full-stack
       args:
         SITE_URL: ${SITE_URL:?}
     expose:

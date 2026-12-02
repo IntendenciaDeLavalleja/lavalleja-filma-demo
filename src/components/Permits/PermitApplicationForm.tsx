@@ -7,11 +7,13 @@ import {
   validatePermitToken,
   type PermitApplicationPayload,
 } from "../../lib/api";
+import { isStaticDemo } from "../../lib/deployment";
+import SubmissionForm from "../Forms/SubmissionForm";
 
 interface Props {
   locale: Locale;
   dictionary: Dictionary;
-  token: string;
+  token?: string;
 }
 
 type Status = "checking" | "valid" | "invalid" | "submitting" | "submitted" | "error";
@@ -86,6 +88,8 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
   const [applicationCode, setApplicationCode] = useState<string>("");
 
   useEffect(() => {
+    if (isStaticDemo || !token) return;
+
     let cancelled = false;
     (async () => {
       try {
@@ -139,6 +143,8 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isStaticDemo || !token) return;
+
     setSubmitError("");
     setStatus("submitting");
     try {
@@ -183,7 +189,7 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
     }
   };
 
-  if (status === "checking") {
+  if (!isStaticDemo && status === "checking") {
     return (
       <div className="lf-card flex items-center justify-center rounded-2xl p-10 text-sm text-base-content/70">
         {dictionary.common.loading}
@@ -244,7 +250,7 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
   const progress = ((stepIndex + 1) / steps.length) * 100;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <SubmissionForm locale={locale} onSubmit={handleSubmit} className="space-y-8">
       <div>
         <div className="lf-mono flex items-center justify-between text-[0.65rem] uppercase tracking-[0.28em] text-base-content/55">
           <span>
@@ -257,7 +263,7 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={isStaticDemo ? false : undefined}>
         <motion.div
           key={currentStep}
           initial={{ opacity: 0, y: 16 }}
@@ -457,8 +463,8 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
           </button>
         ) : (
           <button
-            type="submit"
-            disabled={status === "submitting"}
+            type={isStaticDemo ? "button" : "submit"}
+            disabled={isStaticDemo || status === "submitting"}
             className="lf-btn lf-btn-primary disabled:opacity-60"
           >
             {status === "submitting" ? t.sending : t.submit}
@@ -466,7 +472,7 @@ export default function PermitApplicationForm({ locale, dictionary, token }: Pro
           </button>
         )}
       </div>
-    </form>
+    </SubmissionForm>
   );
 }
 

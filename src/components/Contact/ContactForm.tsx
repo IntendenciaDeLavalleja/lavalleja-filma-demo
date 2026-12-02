@@ -2,7 +2,9 @@ import { useState } from "react";
 import type { Dictionary } from "../../i18n/es";
 import type { Locale } from "../../lib/i18n";
 import { sendContactMessage } from "../../lib/api";
+import { isStaticDemo } from "../../lib/deployment";
 import { useArithmeticChallenge } from "../../lib/useArithmeticChallenge";
+import SubmissionForm from "../Forms/SubmissionForm";
 
 interface Props {
   locale: Locale;
@@ -25,7 +27,7 @@ export default function ContactForm({ locale, dictionary }: Props) {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!captcha) return;
+    if (isStaticDemo || !captcha) return;
     setErrorMsg("");
     const numericAnswer = Number(answer);
     if (!Number.isFinite(numericAnswer) || numericAnswer !== captcha.a + captcha.b) {
@@ -74,7 +76,8 @@ export default function ContactForm({ locale, dictionary }: Props) {
   }
 
   return (
-    <form
+    <SubmissionForm
+      locale={locale}
       onSubmit={handleSubmit}
       className="lf-card space-y-5 rounded-2xl p-8"
     >
@@ -150,13 +153,13 @@ export default function ContactForm({ locale, dictionary }: Props) {
       )}
 
       <button
-        type="submit"
-        disabled={!captcha || status === "sending"}
+        type={isStaticDemo ? "button" : "submit"}
+        disabled={isStaticDemo || !captcha || status === "sending"}
         className="lf-btn lf-btn-primary w-full justify-center disabled:opacity-60"
       >
         {status === "sending" ? dictionary.contact.sending : dictionary.contact.submit}
         <span aria-hidden="true">→</span>
       </button>
-    </form>
+    </SubmissionForm>
   );
 }

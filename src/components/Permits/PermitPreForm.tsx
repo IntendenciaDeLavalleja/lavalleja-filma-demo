@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { Dictionary } from "../../i18n/es";
-import type { Locale } from "../../lib/i18n";
+import { localizedRoutes, pathFor, type Locale } from "../../lib/i18n";
 import { requestPermitToken } from "../../lib/api";
+import { demoCopy, isStaticDemo } from "../../lib/deployment";
 import { useArithmeticChallenge } from "../../lib/useArithmeticChallenge";
+import SubmissionForm from "../Forms/SubmissionForm";
 
 interface Props {
   locale: Locale;
@@ -24,7 +26,7 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!captcha) return;
+    if (isStaticDemo || !captcha) return;
     setErrorMsg("");
 
     if (!accept) {
@@ -76,7 +78,8 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
   }
 
   return (
-    <form
+    <SubmissionForm
+      locale={locale}
       onSubmit={handleSubmit}
       className="lf-card space-y-6 rounded-2xl p-8"
     >
@@ -84,7 +87,7 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
         {t.eyebrow}
       </p>
       <h3 className="lf-display text-3xl text-base-content">{t.title}</h3>
-      <p className="text-sm text-base-content/75">{t.description}</p>
+      <p className="text-sm text-base-content/75">{isStaticDemo ? demoCopy[locale].permitIntro : t.description}</p>
 
       <div>
         <label
@@ -140,13 +143,19 @@ export default function PermitPreForm({ locale, dictionary }: Props) {
       )}
 
       <button
-        type="submit"
-        disabled={!captcha || status === "sending"}
+        type={isStaticDemo ? "button" : "submit"}
+        disabled={isStaticDemo || !captcha || status === "sending"}
         className="lf-btn lf-btn-primary w-full justify-center disabled:opacity-60"
       >
         {status === "sending" ? t.sending : t.submit}
         <span aria-hidden="true">→</span>
       </button>
-    </form>
+      {isStaticDemo && (
+        <a href={pathFor(locale, localizedRoutes[locale].application)} className="lf-btn lf-btn-ghost w-full justify-center">
+          {demoCopy[locale].openApplication}
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </SubmissionForm>
   );
 }

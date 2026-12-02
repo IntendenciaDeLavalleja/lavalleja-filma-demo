@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import PermitApplicationForm from "./PermitApplicationForm";
 import type { Dictionary } from "../../i18n/es";
 import type { Locale } from "../../lib/i18n";
+import { isStaticDemo } from "../../lib/deployment";
 
 interface Props {
   locale: Locale;
@@ -13,11 +14,13 @@ export default function PermitApplicationEntry({ locale, dictionary }: Props) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (isStaticDemo) return;
     const params = new URLSearchParams(window.location.search);
     setToken(params.get("token"));
     setReady(true);
   }, []);
+
+  if (isStaticDemo) return <PermitApplicationForm locale={locale} dictionary={dictionary} />;
 
   if (!ready) {
     return (
